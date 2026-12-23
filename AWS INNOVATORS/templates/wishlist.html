@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Saved Wishlist — Svarna Heritage{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div class="breadcrumb"><a href="{{ url_for('home') }}">Home</a> <span>/</span> <span>Wishlist</span></div>
+    <h1>Your Bridal Wishlist</h1>
+    <p>Curate your wedding trousseau favourites, toggle stock/price alerts, and move pieces directly into your shopping bag.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-top: 40px;">
+  <div class="container">
+    <div id="wishlist-container"><div class="spinner"></div></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function loadWishlist() {
+  const box = document.getElementById("wishlist-container");
+  try {
+    const res = await Svarna.api("/api/wishlist");
+    Svarna.updateBadges(res.count, undefined);
+    if (!res.items.length) {
+      box.innerHTML = `
+        <div class="empty-state">
+          <h3>Your Wishlist Is Empty</h3>
+          <p>Tap the heart icon on any temple haram, kasu mala, or bridal set to keep your wedding shortlist safe in one place.</p>
+          <a href="/catalog" class="btn btn-primary">Explore Collection</a>
+        </div>`;
+      return;
+    }
+    box.innerHTML = `<div class="product-grid">${res.items.map(item => `
+      <article class="product-card">
+        <div class="product-media">
+          <a href="/jewelry/${encodeURIComponent(item.item_id)}"><img src="${Svarna.esc(item.image_url)}" alt="${Svarna.esc(item.name)}"></a>
+          <span class="product-badge">${Svarna.esc(item.tradition)}</span>
+        </div>
+        <div class="product-body">
+          <div class="product-meta"><span>${Svarna.esc(item.category)}</span><span>${item.stock > 0 ? `${item.stock} in stock` : "Sold Out"}</span></div>
+          <a class="product-title" href="/jewelry/${encodeURIComponent(item.item_id)}">${Svarna.esc(item.name)}</a>
+          <div class="product-specs-mini">${Svarna.esc(item.purity)} · ${Svarna.esc(item.weight_grams)} g</div>
+          <div style="margin-bottom:14px;">
+            <label style="display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-secondary);cursor:pointer;">
+              <input type="checkbox" ${item.price_alert_enabled ? "checked" : ""} onchange="toggleAlert('${Svarna.esc(item.item_id)}', this.checked)">
+              Notify me on price drop / low stock
+            </label>
+          </div>
+          <div class="product-footer" style="flex-wrap:wrap;">
+            <div class="product-price">${Svarna.inr(item.price_inr)}</div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-primary btn-sm" ${item.stock <= 0 ? "disabled" : ""} onclick="moveToCart('${Svarna.esc(item.item_id)}')">Move to Bag</button>
+              <button class="btn btn-ghost btn-sm" onclick="removeWish('${Svarna.esc(item.item_id)}')">Remove</button>
+            </div>
+          </div>
+        </div>
+      </article>
+    `).join("")}</div>`;
+  } catch (err) {
+    box.innerHTML = `<div class="alert alert-error">${Svarna.esc(err.message)}</div>`;
+  }
+}
+
+async function moveToCart(itemId) {
+  try {
+    const res = await Svarna.api(`/api/wishlist/${encodeURIComponent(itemId)}/move-to-cart`, { method: "POST" });
+    Svarna.updateBadges(res.wish_count, res.cart_count);
+    Svarna.toast(res.message, "success");
+    loadWishlist();
+  } catch (err) {
+    Svarna.toast(err.message, "error");
+  }
+}
+
+async function removeWish(itemId) {
+  try {
+    const res = await Svarna.api(`/api/wishlist/${encodeURIComponent(itemId)}`, { method: "DELETE" });
+    Svarna.updateBadges(res.wish_count, undefined);
+    Svarna.toast("Removed from wishlist.", "info");
+    loadWishlist();
+  } catch (err) {
+    Svarna.toast(err.message, "error");
+  }
+}
+
+async function toggleAlert(itemId, enabled) {
+  try {
+    await Svarna.api(`/api/wishlist/${encodeURIComponent(itemId)}/alert`, {
+      method: "PUT",
+      body: JSON.stringify({ enabled }),
+    });
+    Svarna.toast(enabled ? "SNS-ready alert enabled." : "Alert disabled.", "success");
+  } catch (err) {
+    Svarna.toast(err.message, "error");
+  }
+}
+
+document.addEventListener("DOMContentLoaded", loadWishlist);
+</script>
+{% endblock %}

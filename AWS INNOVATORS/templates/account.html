@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% block title %}My Account — Svarna Heritage{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div class="breadcrumb"><a href="{{ url_for('home') }}">Home</a> <span>/</span> <span>Account</span></div>
+    <h1>Bridal Account & Rewards</h1>
+    <p>Sign in to sync your wishlist, view earned quiz coupons, track orders, and inspect Amazon SNS notifications.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-top: 38px;">
+  <div class="container">
+    {% if not current_user %}
+      <div class="two-col-layout" style="grid-template-columns: 1fr 1fr; max-width: 960px; margin: 0 auto;">
+        <form class="panel" id="login-form">
+          <h3>Sign In</h3>
+          <div id="login-err" class="alert alert-error" style="display:none;"></div>
+          <div class="form-group">
+            <label for="li-email">Email</label>
+            <input type="email" id="li-email" class="form-control" required placeholder="ananya@example.com">
+          </div>
+          <div class="form-group" style="margin-top:14px;">
+            <label for="li-pass">Password</label>
+            <input type="password" id="li-pass" class="form-control" required placeholder="••••••••">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" style="margin-top:20px;">Sign In</button>
+          <div class="alert alert-info" style="margin-top:16px;font-size:12.5px;">
+            <strong>Demo Customer:</strong> ananya@example.com / Bridal@2026<br>
+            <strong>Demo Store Admin:</strong> admin@svarnaheritage.in / Heritage@2026
+          </div>
+        </form>
+
+        <form class="panel" id="register-form">
+          <h3>Create Bridal Account</h3>
+          <div id="reg-err" class="alert alert-error" style="display:none;"></div>
+          <div class="form-group">
+            <label for="rg-name">Full Name</label>
+            <input type="text" id="rg-name" class="form-control" required placeholder="Kavya Sundaram">
+          </div>
+          <div class="form-group" style="margin-top:14px;">
+            <label for="rg-email">Email</label>
+            <input type="email" id="rg-email" class="form-control" required placeholder="kavya@example.com">
+          </div>
+          <div class="form-group" style="margin-top:14px;">
+            <label for="rg-phone">Phone (Optional)</label>
+            <input type="tel" id="rg-phone" class="form-control" placeholder="+91 98400 00000">
+          </div>
+          <div class="form-group" style="margin-top:14px;">
+            <label for="rg-pass">Password (min 6 characters)</label>
+            <input type="password" id="rg-pass" class="form-control" minlength="6" required>
+          </div>
+          <button type="submit" class="btn btn-outline btn-block" style="margin-top:20px;">Create Account & Sync Wishlist</button>
+        </form>
+      </div>
+
+      <div class="panel" style="max-width:960px;margin:28px auto 0;">
+        <h3>Guest Coupons Earned This Session</h3>
+        <div id="guest-coupons-box"><div class="spinner"></div></div>
+      </div>
+    {% else %}
+      <div class="panel" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:26px;">
+        <div>
+          <span class="status-badge status-Confirmed" style="margin-bottom:6px;">{{ current_user.role|upper }}</span>
+          <h2 style="margin:0;">{{ current_user.name }}</h2>
+          <p style="margin:4px 0 0;color:var(--ink-muted);">{{ current_user.email }} {% if current_user.phone %}· {{ current_user.phone }}{% endif %}</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          {% if current_user.role == 'admin' %}
+            <a href="{{ url_for('admin_page') }}" class="btn btn-gold btn-sm">Open Store Admin</a>
+          {% endif %}
+          <button type="button" class="btn btn-ghost btn-sm" id="logout-btn">Sign Out</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="orders">Order History</button>
+        <button class="tab-btn" data-tab="coupons">My Coupons</button>
+        <button class="tab-btn" data-tab="notifications">SNS Notifications</button>
+      </div>
+
+      <div id="tab-orders" class="tab-pane panel"><div class="spinner"></div></div>
+      <div id="tab-coupons" class="tab-pane panel" style="display:none;"><div class="spinner"></div></div>
+      <div id="tab-notifications" class="tab-pane panel" style="display:none;"><div class="spinner"></div></div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const IS_LOGGED_IN = {{ 'true' if current_user else 'false' }};
+
+if (!IS_LOGGED_IN) {
+  document.getElementById("login-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errBox = document.getElementById("login-err");
+    errBox.style.display = "none";
+    try {
+      await Svarna.api("/api/auth/login", {
+        method: "POST",
+        body: JSON.stringify({
+          email: document.getElementById("li-email").value.trim(),
+          password: document.getElementById("li-pass").value,
+        }),
+      });
+      window.location.reload();
+    } catch (err) {
+      errBox.textContent = err.message;
+      errBox.style.display = "block";
+    }
+  });
+
+  document.getElementById("register-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errBox = document.getElementById("reg-err");
+    errBox.style.display = "none";
+    try {
+      await Svarna.api("/api/auth/register", {
+        method: "POST",
+        body: JSON.stringify({
+          name: document.getElementById("rg-name").value.trim(),
+          email: document.getElementById("rg-email").value.trim(),
+          phone: document.getElementById("rg-phone").value.trim(),
+          password: document.getElementById("rg-pass").value,
+        }),
+      });
+      window.location.reload();
+    } catch (err) {
+      errBox.textContent = err.message;
+      errBox.style.display = "block";
+    }
+  });
+
+  (async () => {
+    const box = document.getElementById("guest-coupons-box");
+    const res = await Svarna.api("/api/coupons");
+    renderCouponsInto(box, res.coupons);
+  })();
+} else {
+  document.getElementById("logout-btn").addEventListener("click", async () => {
+    await Svarna.api("/api/auth/logout", { method: "POST" });
+    window.location.reload();
+  });
+
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".tab-pane").forEach(p => p.style.display = "none");
+      document.getElementById(`tab-${btn.dataset.tab}`).style.display = "block";
+    });
+  });
+
+  (async () => {
+    const [ordersRes, couponsRes, ntfRes] = await Promise.all([
+      Svarna.api("/api/orders"),
+      Svarna.api("/api/coupons"),
+      Svarna.api("/api/notifications"),
+    ]);
+
+    const ordBox = document.getElementById("tab-orders");
+    if (!ordersRes.orders.length) {
+      ordBox.innerHTML = `<div class="empty-state"><h3>No Orders Yet</h3><p>When you place a bridal order, tracking and receipts will appear here.</p><a href="/catalog" class="btn btn-primary btn-sm">Explore Collection</a></div>`;
+    } else {
+      ordBox.innerHTML = `
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Order ID</th><th>Date</th><th>Items</th><th>Coupon</th><th>Total</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              ${ordersRes.orders.map(o => `
+                <tr>
+                  <td><strong>${Svarna.esc(o.order_id)}</strong></td>
+                  <td>${Svarna.formatDate(o.created_at)}</td>
+                  <td>${o.items.length} piece(s)</td>
+                  <td>${o.coupon_code ? `<code>${Svarna.esc(o.coupon_code)}</code>` : "—"}</td>
+                  <td><strong>${Svarna.inr(o.total_inr)}</strong></td>
+                  <td><span class="status-badge status-${Svarna.esc(o.status.split(" ")[0])}">${Svarna.esc(o.status)}</span></td>
+                  <td><a class="btn btn-outline btn-sm" href="/order/${encodeURIComponent(o.order_id)}">View</a></td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    renderCouponsInto(document.getElementById("tab-coupons"), couponsRes.coupons);
+
+    const ntfBox = document.getElementById("tab-notifications");
+    if (!ntfRes.notifications.length) {
+      ntfBox.innerHTML = `<p style="color:var(--ink-muted);">No SNS notifications logged for your account yet.</p>`;
+    } else {
+      ntfBox.innerHTML = ntfRes.notifications.map(n => `
+        <div class="ntf-item">
+          <div class="ntf-head">
+            <strong>${Svarna.esc(n.subject)}</strong>
+            <span class="status-badge status-${Svarna.esc(n.status)}">${Svarna.esc(n.channel)} · ${Svarna.esc(n.status)}</span>
+          </div>
+          <p class="ntf-body">${Svarna.esc(n.message)}</p>
+          <div class="ntf-meta">${Svarna.esc(n.event_type)} · ${Svarna.formatDate(n.created_at)} · Ref: ${Svarna.esc(n.sns_message_id)}</div>
+        </div>
+      `).join("");
+    }
+  })();
+}
+
+function renderCouponsInto(container, coupons) {
+  if (!coupons.length) {
+    container.innerHTML = `<p style="color:var(--ink-muted);">No coupons available yet. <a href="/quiz" style="color:var(--maroon);text-decoration:underline;">Take the Heritage Quiz</a> to earn one!</p>`;
+    return;
+  }
+  container.innerHTML = `
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Code</th><th>Discount</th><th>Min Order</th><th>Source</th><th>Expires</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          ${coupons.map(c => `
+            <tr>
+              <td><strong style="font-family:monospace;font-size:14px;">${Svarna.esc(c.coupon_code)}</strong></td>
+              <td>${c.discount_percent}% ${c.max_discount_inr ? `(up to ${Svarna.inr(c.max_discount_inr)})` : ""}</td>
+              <td>${Svarna.inr(c.min_order_inr)}</td>
+              <td>${Svarna.esc(c.source.toUpperCase())}</td>
+              <td>${Svarna.esc(c.expires_at)}</td>
+              <td><span class="status-badge ${c.used && c.source !== "promo" ? "status-Cancelled" : "status-Confirmed"}">${c.used && c.source !== "promo" ? "Redeemed" : "Active"}</span></td>
+              <td><button class="btn btn-ghost btn-sm" onclick="Svarna.copyText('${Svarna.esc(c.coupon_code)}')">Copy</button></td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>`;
+}
+</script>
+{% endblock %}

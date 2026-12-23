@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="70%">
+      <stop offset="0%" stop-color="#fffaf2"/><stop offset="70%" stop-color="#f0e2ce"/><stop offset="100%" stop-color="#d8c3a5"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8e5a7"/><stop offset="50%" stop-color="#c99635"/><stop offset="100%" stop-color="#6e470e"/>
+    </linearGradient>
+    <radialGradient id="kemp" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#e33e59"/><stop offset="65%" stop-color="#8f1126"/><stop offset="100%" stop-color="#480612"/>
+    </radialGradient>
+    <filter id="sh"><feDropShadow dx="0" dy="9" stdDeviation="10" flood-color="#361909" flood-opacity="0.22"/></filter>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <rect x="28" y="28" width="744" height="744" fill="none" stroke="#c89e4e" stroke-width="1.5" opacity="0.45"/>
+  <!-- Nethichutti (Maang Tikka) -->
+  <g filter="url(#sh)">
+    <line x1="400" y1="88" x2="400" y2="230" stroke="url(#gold)" stroke-width="9"/>
+    <circle cx="400" cy="272" r="52" fill="url(#gold)" stroke="#5c390b" stroke-width="3"/>
+    <circle cx="400" cy="272" r="28" fill="url(#kemp)" stroke="#fceab2" stroke-width="2.2"/>
+    <circle cx="400" cy="336" r="10" fill="#fffdf8" stroke="#c89e4e" stroke-width="1.5"/>
+    <!-- Matching Kemp Choker -->
+    <path d="M180 420 Q400 505 620 420 L600 478 Q400 568 200 478 Z" fill="url(#gold)" stroke="#5c390b" stroke-width="3"/>
+    <circle cx="240" cy="462" r="14" fill="url(#kemp)" stroke="#fceab2" stroke-width="1.6"/>
+    <circle cx="295" cy="482" r="16" fill="url(#kemp)" stroke="#fceab2" stroke-width="1.6"/>
+    <circle cx="350" cy="494" r="17" fill="url(#kemp)" stroke="#fceab2" stroke-width="1.6"/>
+    <circle cx="400" cy="498" r="20" fill="url(#kemp)" stroke="#fceab2" stroke-width="2"/>
+    <circle cx="450" cy="494" r="17" fill="url(#kemp)" stroke="#fceab2" stroke-width="1.6"/>
+    <circle cx="505" cy="482" r="16" fill="url(#kemp)" stroke="#fceab2" stroke-width="1.6"/>
+    <circle cx="560" cy="462" r="14" fill="url(#kemp)" stroke="#fceab2" stroke-width="1.6"/>
+    <g fill="#fffdf8" stroke="#c89e4e" stroke-width="1.4">
+      <circle cx="295" cy="522" r="7"/><circle cx="350" cy="534" r="8"/><circle cx="400" cy="542" r="9"/>
+      <circle cx="450" cy="534" r="8"/><circle cx="505" cy="522" r="7"/>
+    </g>
+  </g>
+  <text x="400" y="718" text-anchor="middle" font-family="Georgia, serif" font-size="20" letter-spacing="4" fill="#6d4710" opacity="0.8">CHOKER &amp; NETHICHUTTI SET</text>
+</svg>

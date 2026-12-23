@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Order Confirmed — {{ order.order_id }} | Svarna Heritage{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div class="eyebrow">Order Confirmed</div>
+    <h1>Thank You, {{ order.customer_name }}!</h1>
+    <p>Your heirloom bridal order <strong>{{ order.order_id }}</strong> has been safely recorded in {{ 'Amazon DynamoDB' if app_mode == 'aws' else 'Local Demo Storage' }}.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-top: 38px;">
+  <div class="container" style="max-width: 960px;">
+    <div class="panel" style="margin-bottom: 24px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <span style="font-size:12px;text-transform:uppercase;letter-spacing:0.1em;color:var(--ink-muted);">Order Reference</span>
+          <h2 style="margin:4px 0 0;">{{ order.order_id }}</h2>
+        </div>
+        <span class="status-badge status-{{ order.status.split()[0] }}" style="font-size:13px;padding:7px 16px;">{{ order.status }}</span>
+      </div>
+
+      {% set steps = ["Placed", "Confirmed", "Crafted & Packed", "Shipped", "Delivered"] %}
+      {% set cur_idx = steps.index(order.status) if order.status in steps else -1 %}
+      <div class="order-stepper">
+        {% for step in steps %}
+          <div class="step-node {% if cur_idx >= loop.index0 %}done{% endif %}">
+            <div class="step-circle">{% if cur_idx >= loop.index0 %}✓{% else %}{{ loop.index }}{% endif %}</div>
+            <span>{{ step }}</span>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="form-grid-2" style="padding-top: 16px; border-top: 1px solid var(--border); font-size: 14px;">
+        <div>
+          <strong>Shipping Address</strong>
+          <p style="margin:4px 0 0;color:var(--ink-secondary);">{{ order.shipping_address }}</p>
+          <p style="margin:4px 0 0;color:var(--ink-muted);">{{ order.customer_email }} · {{ order.customer_phone }}</p>
+        </div>
+        <div>
+          <strong>Payment & Ceremony</strong>
+          <p style="margin:4px 0 0;color:var(--ink-secondary);">Method: {{ order.payment_method }}</p>
+          {% if order.ceremony_date %}<p style="margin:4px 0 0;color:var(--ink-secondary);">Ceremony Date: {{ order.ceremony_date }}</p>{% endif %}
+          {% if order.gift_note %}<p style="margin:4px 0 0;color:var(--ink-muted);">Note: "{{ order.gift_note }}"</p>{% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom: 24px;">
+      <h3>Ordered Bridal Pieces</h3>
+      {% for it in order['items'] %}
+        <div style="display:flex;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);">
+          <img src="{{ it.image_url }}" alt="{{ it.name }}" style="width:68px;height:68px;border-radius:6px;object-fit:cover;border:1px solid var(--border);">
+          <div style="flex:1;">
+            <div style="font-weight:600;color:var(--maroon-deep);">{{ it.name }}</div>
+            <div style="font-size:12.5px;color:var(--ink-muted);">{{ it.purity }} · Qty: {{ it.quantity }} × {{ it.price_inr | inr }}</div>
+          </div>
+          <div style="font-weight:700;">{{ it.line_total_inr | inr }}</div>
+        </div>
+      {% endfor %}
+
+      <div style="max-width: 360px; margin-left: auto; margin-top: 16px;">
+        <div class="summary-row"><span>Subtotal</span><span>{{ order.subtotal_inr | inr }}</span></div>
+        {% if order.discount_inr > 0 %}
+          <div class="summary-row discount"><span>Coupon ({{ order.coupon_code }})</span><span>−{{ order.discount_inr | inr }}</span></div>
+        {% endif %}
+        <div class="summary-row"><span>GST (3%)</span><span>{{ order.gst_inr | inr }}</span></div>
+        <div class="summary-row"><span>Insured Shipping</span><span>{% if order.shipping_inr == 0 %}FREE{% else %}{{ order.shipping_inr | inr }}{% endif %}</span></div>
+        <div class="summary-row total"><span>Total Paid</span><span>{{ order.total_inr | inr }}</span></div>
+      </div>
+    </div>
+
+    {% if order_notifications %}
+    <div class="panel" style="margin-bottom: 24px;">
+      <h3>Amazon SNS Notification Receipts</h3>
+      {% for ntf in order_notifications %}
+        <div class="ntf-item">
+          <div class="ntf-head">
+            <strong>{{ ntf.subject }}</strong>
+            <span class="status-badge status-{{ ntf.status }}">{{ ntf.channel }} · {{ ntf.status }}</span>
+          </div>
+          <p class="ntf-body">{{ ntf.message }}</p>
+          <div class="ntf-meta">Event: {{ ntf.event_type }} | To: {{ ntf.recipient }} | Ref: {{ ntf.sns_message_id }}</div>
+        </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <a href="{{ url_for('catalog') }}" class="btn btn-primary">Continue Exploring</a>
+      <a href="{{ url_for('account_page') }}" class="btn btn-outline">View My Orders & Alerts</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

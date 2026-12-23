@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="70%">
+      <stop offset="0%" stop-color="#fffaf2"/><stop offset="70%" stop-color="#efe3d2"/><stop offset="100%" stop-color="#dac8b0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8e5a7"/><stop offset="48%" stop-color="#c99738"/><stop offset="100%" stop-color="#70480f"/>
+    </linearGradient>
+    <radialGradient id="kemp" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#e33e59"/><stop offset="65%" stop-color="#8f1126"/><stop offset="100%" stop-color="#480612"/>
+    </radialGradient>
+    <filter id="sh"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#361909" flood-opacity="0.22"/></filter>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <rect x="28" y="28" width="744" height="744" fill="none" stroke="#c89e4e" stroke-width="1.5" opacity="0.45"/>
+  <!-- Left Jhumka -->
+  <g transform="translate(265,190)" filter="url(#sh)">
+    <circle cx="0" cy="45" r="46" fill="url(#gold)" stroke="#5c390b" stroke-width="2.5"/>
+    <circle cx="0" cy="45" r="24" fill="url(#kemp)" stroke="#fceab2" stroke-width="2"/>
+    <path d="M-24 100 L24 100 L82 260 Q0 300 -82 260 Z" fill="url(#gold)" stroke="#5c390b" stroke-width="3"/>
+    <path d="M-66 235 Q0 268 66 235" fill="none" stroke="#fceab2" stroke-width="2.5"/>
+    <circle cx="-30" cy="185" r="10" fill="url(#kemp)" stroke="#fceab2" stroke-width="1.4"/>
+    <circle cx="0" cy="195" r="11" fill="url(#kemp)" stroke="#fceab2" stroke-width="1.4"/>
+    <circle cx="30" cy="185" r="10" fill="url(#kemp)" stroke="#fceab2" stroke-width="1.4"/>
+    <!-- Pearl drops -->
+    <g fill="#fffdf8" stroke="#c89e4e" stroke-width="1.5">
+      <circle cx="-72" cy="285" r="10"/><circle cx="-46" cy="300" r="11"/><circle cx="-18" cy="308" r="11"/>
+      <circle cx="14" cy="308" r="11"/><circle cx="44" cy="300" r="11"/><circle cx="70" cy="285" r="10"/>
+      <circle cx="0" cy="336" r="13"/>
+    </g>
+  </g>
+  <!-- Right Jhumka -->
+  <g transform="translate(535,190)" filter="url(#sh)">
+    <circle cx="0" cy="45" r="46" fill="url(#gold)" stroke="#5c390b" stroke-width="2.5"/>
+    <circle cx="0" cy="45" r="24" fill="url(#kemp)" stroke="#fceab2" stroke-width="2"/>
+    <path d="M-24 100 L24 100 L82 260 Q0 300 -82 260 Z" fill="url(#gold)" stroke="#5c390b" stroke-width="3"/>
+    <path d="M-66 235 Q0 268 66 235" fill="none" stroke="#fceab2" stroke-width="2.5"/>
+    <circle cx="-30" cy="185" r="10" fill="url(#kemp)" stroke="#fceab2" stroke-width="1.4"/>
+    <circle cx="0" cy="195" r="11" fill="url(#kemp)" stroke="#fceab2" stroke-width="1.4"/>
+    <circle cx="30" cy="185" r="10" fill="url(#kemp)" stroke="#fceab2" stroke-width="1.4"/>
+    <g fill="#fffdf8" stroke="#c89e4e" stroke-width="1.5">
+      <circle cx="-72" cy="285" r="10"/><circle cx="-46" cy="300" r="11"/><circle cx="-18" cy="308" r="11"/>
+      <circle cx="14" cy="308" r="11"/><circle cx="44" cy="300" r="11"/><circle cx="70" cy="285" r="10"/>
+      <circle cx="0" cy="336" r="13"/>
+    </g>
+  </g>
+  <text x="400" y="718" text-anchor="middle" font-family="Georgia, serif" font-size="20" letter-spacing="4" fill="#6d4710" opacity="0.8">TEMPLE JHUMKAS (JIMIKKI)</text>
+</svg>

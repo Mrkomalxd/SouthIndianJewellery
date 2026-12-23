@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}Bridal Heritage Quiz & Coupons — Svarna Heritage{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div class="breadcrumb"><a href="{{ url_for('home') }}">Home</a> <span>/</span> <span>Heritage Quiz</span></div>
+    <h1>South Indian Bridal Heritage Quiz</h1>
+    <p>Discover the artistry behind traditional gold motifs and instantly unlock a coupon worth up to 20% off your next order.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-top: 38px;">
+  <div class="container quiz-shell">
+    <div id="quiz-root"><div class="spinner"></div></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let quizQuestions = [];
+let quizAnswers = {};
+
+async function startQuiz() {
+  quizAnswers = {};
+  const root = document.getElementById("quiz-root");
+  root.innerHTML = '<div class="spinner"></div>';
+  try {
+    const res = await Svarna.api("/api/quiz/questions");
+    quizQuestions = res.questions;
+    renderQuiz();
+  } catch (err) {
+    root.innerHTML = `<div class="alert alert-error">${Svarna.esc(err.message)}</div>`;
+  }
+}
+
+function renderQuiz() {
+  const root = document.getElementById("quiz-root");
+  const answered = Object.keys(quizAnswers).length;
+  const pct = Math.round((answered / quizQuestions.length) * 100);
+
+  root.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13.5px;color:var(--ink-secondary);">
+      <strong>Progress: ${answered} of ${quizQuestions.length} answered</strong>
+      <span>Rewards: 5/5 → 20% · 4/5 → 15% · 3/5 → 10% · else 5%</span>
+    </div>
+    <div class="quiz-progress"><div class="quiz-progress-bar" style="width:${pct}%"></div></div>
+
+    ${quizQuestions.map((q, qi) => `
+      <div class="quiz-card">
+        <div class="product-meta" style="justify-content:flex-start;gap:10px;margin-bottom:8px;">
+          <span>Question ${qi + 1}</span><span>•</span><span>${Svarna.esc(q.tradition)}</span>
+        </div>
+        <h3 style="font-size:23px;color:var(--maroon-deep);margin-bottom:6px;">${Svarna.esc(q.question)}</h3>
+        <div class="quiz-options">
+          ${q.options.map((opt, oi) => `
+            <button type="button" class="quiz-option ${quizAnswers[q.id] === oi ? "selected" : ""}"
+              onclick="selectAnswer('${Svarna.esc(q.id)}', ${oi})">
+              <span style="width:24px;height:24px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-size:12px;font-weight:700;flex-shrink:0;">
+                ${String.fromCharCode(65 + oi)}
+              </span>
+              <span>${Svarna.esc(opt)}</span>
+            </button>
+          `).join("")}
+        </div>
+      </div>
+    `).join("")}
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px;">
+      <button type="button" class="btn btn-ghost" onclick="startQuiz()">Draw New Questions</button>
+      <button type="button" class="btn btn-primary" id="submit-quiz-btn" ${answered < quizQuestions.length ? "disabled" : ""} onclick="submitQuiz()">
+        Reveal Score & Claim Coupon →
+      </button>
+    </div>
+  `;
+}
+
+function selectAnswer(qid, oi) {
+  quizAnswers[qid] = oi;
+  renderQuiz();
+}
+
+async function submitQuiz() {
+  const btn = document.getElementById("submit-quiz-btn");
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "Grading & Issuing Coupon...";
+  }
+  try {
+    const res = await Svarna.api("/api/quiz/submit", {
+      method: "POST",
+      body: JSON.stringify({ answers: quizAnswers }),
+    });
+    renderResults(res);
+    Svarna.toast(`Coupon ${res.coupon.coupon_code} issued!`, "success");
+  } catch (err) {
+    Svarna.toast(err.message, "error");
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "Reveal Score & Claim Coupon →";
+    }
+  }
+}
+
+function renderResults(res) {
+  const root = document.getElementById("quiz-root");
+  root.innerHTML = `
+    <div class="coupon-reward-banner">
+      <div class="eyebrow" style="justify-content:center;">${Svarna.esc(res.tier)}</div>
+      <h2 style="font-size:clamp(2rem,4vw,3rem);color:#fff;">You Scored ${res.score} / ${res.total}!</h2>
+      <p style="color:rgba(250,246,240,0.88);max-width:520px;margin:10px auto 0;">
+        ${Svarna.esc(res.coupon.description)} Valid until <strong>${Svarna.esc(res.coupon.expires_at)}</strong>.
+      </p>
+      <div class="coupon-code-display">
+        <span>${Svarna.esc(res.coupon.coupon_code)}</span>
+        <button type="button" class="btn btn-gold btn-sm" onclick="Svarna.copyText('${Svarna.esc(res.coupon.coupon_code)}')">Copy</button>
+      </div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:8px;">
+        <button type="button" class="btn btn-gold" onclick="applyAndShop('${Svarna.esc(res.coupon.coupon_code)}')">Apply to Bag</button>
+        <a href="/catalog" class="btn btn-outline-light">Browse Collection</a>
+        <button type="button" class="btn btn-outline-light" onclick="startQuiz()">Play Again</button>
+      </div>
+      <p style="font-size:12px;color:rgba(246,238,220,0.72);margin-top:16px;">
+        SNS Notification Status: <strong>${Svarna.esc(res.notification.channel)} (${Svarna.esc(res.notification.status)})</strong>
+      </p>
+    </div>
+
+    <h3 style="font-size:26px;color:var(--maroon-deep);margin-bottom:16px;">Heritage Insights From Your Quiz</h3>
+    ${res.results.map((r, i) => `
+      <div class="quiz-card" style="border-left: 4px solid ${r.correct ? "var(--emerald)" : "var(--danger)"};">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;">
+          <strong>Question ${i + 1}</strong>
+          <span class="status-badge ${r.correct ? "status-Confirmed" : "status-Cancelled"}">${r.correct ? "Correct ✓" : "Learn More"}</span>
+        </div>
+        <h4 style="font-size:20px;color:var(--maroon-deep);margin-bottom:6px;">${Svarna.esc(r.question)}</h4>
+        <p style="margin:0 0 6px;font-size:13.5px;color:var(--emerald);"><strong>Answer:</strong> ${Svarna.esc(r.correct_answer)}</p>
+        <p style="margin:0;font-size:13.5px;color:var(--ink-secondary);">${Svarna.esc(r.explanation)}</p>
+      </div>
+    `).join("")}
+  `;
+}
+
+async function applyAndShop(code) {
+  try {
+    const res = await Svarna.api("/api/cart/coupon/apply", {
+      method: "POST",
+      body: JSON.stringify({ coupon_code: code }),
+    });
+    Svarna.toast(res.message, "success");
+    window.location.href = "/cart";
+  } catch (err) {
+    Svarna.copyText(code);
+    Svarna.toast(err.message + " Code copied for later!", "info");
+  }
+}
+
+document.addEventListener("DOMContentLoaded", startQuiz);
+</script>
+{% endblock %}

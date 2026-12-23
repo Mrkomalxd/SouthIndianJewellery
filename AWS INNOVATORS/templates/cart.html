@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Shopping Bag — Svarna Heritage{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div class="breadcrumb"><a href="{{ url_for('home') }}">Home</a> <span>/</span> <span>Shopping Bag</span></div>
+    <h1>Your Bridal Shopping Bag</h1>
+    <p>Adjust quantities, apply your Heritage Quiz coupon or BRIDALWELCOME, and review hallmarked GST & insured shipping.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-top: 40px;">
+  <div class="container" id="cart-root"><div class="spinner"></div></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function loadCart() {
+  const root = document.getElementById("cart-root");
+  try {
+    const cart = await Svarna.api("/api/cart");
+    Svarna.updateBadges(undefined, cart.item_count);
+    if (!cart.items.length) {
+      root.innerHTML = `
+        <div class="empty-state">
+          <h3>Your Shopping Bag Is Empty</h3>
+          <p>Explore our South Indian bridal gold collection or move your favourite pieces from your wishlist.</p>
+          <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+            <a href="/catalog" class="btn btn-primary">Explore Collection</a>
+            <a href="/wishlist" class="btn btn-outline">View Wishlist</a>
+          </div>
+        </div>`;
+      return;
+    }
+
+    const freeShipRemaining = Math.max(0, cart.free_shipping_threshold_inr - (cart.subtotal_inr - cart.discount_inr));
+    root.innerHTML = `
+      ${cart.coupon_warning ? `<div class="alert alert-error">${Svarna.esc(cart.coupon_warning)}</div>` : ""}
+      <div class="two-col-layout">
+        <div class="panel">
+          <h3>Selected Pieces (${cart.item_count})</h3>
+          ${cart.items.map(it => `
+            <div class="cart-item">
+              <a href="/jewelry/${encodeURIComponent(it.item_id)}"><img src="${Svarna.esc(it.image_url)}" alt="${Svarna.esc(it.name)}"></a>
+              <div>
+                <div class="product-meta" style="justify-content:flex-start;gap:10px;">
+                  <span>${Svarna.esc(it.tradition)}</span><span>•</span><span>${Svarna.esc(it.purity)}</span>
+                </div>
+                <a href="/jewelry/${encodeURIComponent(it.item_id)}" class="product-title" style="font-size:20px;">${Svarna.esc(it.name)}</a>
+                <div class="product-specs-mini" style="margin-bottom:6px;">${Svarna.esc(it.weight_grams)} g · Unit: ${Svarna.inr(it.price_inr)} · Stock: ${it.stock}</div>
+                <button type="button" class="btn btn-ghost btn-sm" style="padding:4px 10px;font-size:12px;" onclick="removeCartItem('${Svarna.esc(it.item_id)}')">Remove</button>
+              </div>
+              <div class="cart-item-actions" style="text-align:right;">
+                <div class="qty-stepper" style="margin-bottom:10px;">
+                  <button type="button" onclick="updateQty('${Svarna.esc(it.item_id)}', ${it.quantity - 1})">−</button>
+                  <span>${it.quantity}</span>
+                  <button type="button" onclick="updateQty('${Svarna.esc(it.item_id)}', ${it.quantity + 1})">+</button>
+                </div>
+                <div style="font-family:var(--font-display);font-size:22px;font-weight:700;color:var(--maroon-deep);">${Svarna.inr(it.line_total_inr)}</div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+
+        <aside class="panel">
+          <h3>Order Summary</h3>
+          <div class="summary-row"><span>Subtotal</span><span>${Svarna.inr(cart.subtotal_inr)}</span></div>
+          ${cart.discount_inr > 0 ? `<div class="summary-row discount"><span>Coupon (${Svarna.esc(cart.coupon_code)})</span><span>−${Svarna.inr(cart.discount_inr)}</span></div>` : ""}
+          <div class="summary-row"><span>Gold Jewelry GST (${cart.gst_rate_percent}%)</span><span>${Svarna.inr(cart.gst_inr)}</span></div>
+          <div class="summary-row"><span>Insured Shipping</span><span>${cart.shipping_inr === 0 ? '<strong style="color:var(--emerald);">FREE</strong>' : Svarna.inr(cart.shipping_inr)}</span></div>
+          <div class="summary-row total"><span>Grand Total</span><span>${Svarna.inr(cart.total_inr)}</span></div>
+
+          ${freeShipRemaining > 0
+            ? `<div class="alert alert-info" style="margin-top:12px;font-size:12.5px;">Add ${Svarna.inr(freeShipRemaining)} more to unlock complimentary insured bridal delivery.</div>`
+            : `<div class="alert alert-success" style="margin-top:12px;font-size:12.5px;">✓ Complimentary insured bridal courier unlocked!</div>`}
+
+          <div style="margin-top:18px;">
+            <label for="coupon-input" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-secondary);">Apply Coupon Code</label>
+            ${cart.coupon_code ? `
+              <div class="applied-coupon-tag">
+                <span>✓ ${Svarna.esc(cart.coupon_code)} applied</span>
+                <button type="button" class="btn btn-ghost btn-sm" style="padding:3px 10px;font-size:11.5px;" onclick="removeCoupon()">Remove</button>
+              </div>
+            ` : `
+              <div class="coupon-box">
+                <input type="text" id="coupon-input" class="form-control" placeholder="e.g. BRIDALWELCOME" style="text-transform:uppercase;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="applyCoupon()">Apply</button>
+              </div>
+              <p style="font-size:12px;color:var(--ink-muted);margin:6px 0 0;">
+                Need a discount? <a href="/quiz" style="color:var(--maroon);text-decoration:underline;">Take the Heritage Quiz</a> to earn up to 20% off.
+              </p>
+            `}
+          </div>
+
+          <a href="/checkout" class="btn btn-primary btn-block" style="margin-top:22px;">Proceed to Checkout →</a>
+          <a href="/catalog" class="btn btn-ghost btn-block btn-sm" style="margin-top:10px;">Continue Browsing</a>
+        </aside>
+      </div>
+    `;
+  } catch (err) {
+    root.innerHTML = `<div class="alert alert-error">${Svarna.esc(err.message)}</div>`;
+  }
+}
+
+async function updateQty(itemId, qty) {
+  try {
+    await Svarna.api(`/api/cart/${encodeURIComponent(itemId)}`, {
+      method: "PUT",
+      body: JSON.stringify({ quantity: qty }),
+    });
+    loadCart();
+  } catch (err) {
+    Svarna.toast(err.message, "error");
+  }
+}
+
+async function removeCartItem(itemId) {
+  try {
+    await Svarna.api(`/api/cart/${encodeURIComponent(itemId)}`, { method: "DELETE" });
+    Svarna.toast("Removed from bag.", "info");
+    loadCart();
+  } catch (err) {
+    Svarna.toast(err.message, "error");
+  }
+}
+
+async function applyCoupon() {
+  const input = document.getElementById("coupon-input");
+  const code = (input?.value || "").trim().toUpperCase();
+  if (!code) return Svarna.toast("Please enter a coupon code.", "error");
+  try {
+    const res = await Svarna.api("/api/cart/coupon/apply", {
+      method: "POST",
+      body: JSON.stringify({ coupon_code: code }),
+    });
+    Svarna.toast(res.message, "success");
+    loadCart();
+  } catch (err) {
+    Svarna.toast(err.message, "error");
+  }
+}
+
+async function removeCoupon() {
+  try {
+    await Svarna.api("/api/cart/coupon", { method: "DELETE" });
+    Svarna.toast("Coupon removed.", "info");
+    loadCart();
+  } catch (err) {
+    Svarna.toast(err.message, "error");
+  }
+}
+
+document.addEventListener("DOMContentLoaded", loadCart);
+</script>
+{% endblock %}

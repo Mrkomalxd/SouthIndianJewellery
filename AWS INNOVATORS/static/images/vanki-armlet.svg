@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="70%">
+      <stop offset="0%" stop-color="#fffaf2"/><stop offset="72%" stop-color="#eee2cf"/><stop offset="100%" stop-color="#d7c4a9"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8e5a7"/><stop offset="50%" stop-color="#c99635"/><stop offset="100%" stop-color="#6e470e"/>
+    </linearGradient>
+    <radialGradient id="kemp" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#e33e59"/><stop offset="65%" stop-color="#8f1126"/><stop offset="100%" stop-color="#480612"/>
+    </radialGradient>
+    <filter id="sh"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#361909" flood-opacity="0.22"/></filter>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <rect x="28" y="28" width="744" height="744" fill="none" stroke="#c89e4e" stroke-width="1.5" opacity="0.45"/>
+  <!-- Inverted-V Vanki Armlet -->
+  <g filter="url(#sh)">
+    <path d="M130 470 L400 185 L670 470 L610 530 L400 305 L190 530 Z" fill="url(#gold)" stroke="#5c390b" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M168 470 L400 225 L632 470" fill="none" stroke="#fceab2" stroke-width="2"/>
+    <circle cx="400" cy="245" r="38" fill="url(#gold)" stroke="#5c390b" stroke-width="2.5"/>
+    <circle cx="400" cy="245" r="21" fill="url(#kemp)" stroke="#fff0bf" stroke-width="2"/>
+    <!-- Polki accents -->
+    <circle cx="310" cy="340" r="14" fill="#faf7f0" stroke="#8a621c" stroke-width="2"/>
+    <circle cx="250" cy="405" r="13" fill="url(#kemp)" stroke="#fceab2" stroke-width="1.5"/>
+    <circle cx="195" cy="468" r="12" fill="#faf7f0" stroke="#8a621c" stroke-width="2"/>
+    <circle cx="490" cy="340" r="14" fill="#faf7f0" stroke="#8a621c" stroke-width="2"/>
+    <circle cx="550" cy="405" r="13" fill="url(#kemp)" stroke="#fceab2" stroke-width="1.5"/>
+    <circle cx="605" cy="468" r="12" fill="#faf7f0" stroke="#8a621c" stroke-width="2"/>
+    <circle cx="400" cy="335" r="11" fill="#fffdf8" stroke="#c89e4e" stroke-width="1.5"/>
+    <path d="M190 530 Q400 610 610 530" fill="none" stroke="#8c2638" stroke-width="5" stroke-dasharray="6 4" opacity="0.6"/>
+  </g>
+  <text x="400" y="718" text-anchor="middle" font-family="Georgia, serif" font-size="20" letter-spacing="4" fill="#6d4710" opacity="0.8">CHOLA PEACOCK VANKI</text>
+</svg>

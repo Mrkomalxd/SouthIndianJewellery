@@ -1,0 +1,16 @@
+[Unit]
+Description=Svarna Heritage - South Indian Bridal Jewelry Flask Application
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ec2-user
+WorkingDirectory=/opt/svarna-heritage
+EnvironmentFile=/opt/svarna-heritage/.env
+ExecStart=/opt/svarna-heritage/.venv/bin/gunicorn --workers 3 --bind 0.0.0.0:5000 app:app
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,460 @@
+{% extends "base.html" %}
+{% block title %}Store Admin Dashboard — Svarna Heritage{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div class="breadcrumb"><a href="{{ url_for('home') }}">Home</a> <span>/</span> <span>Store Admin</span></div>
+    <h1>Store Owner Operations Console</h1>
+    <p>Manage bridal inventory (DynamoDB CRUD), fulfill orders, issue coupons, and monitor Amazon SNS notifications.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-top: 38px;">
+  <div class="container">
+    {% if not current_user or current_user.role != 'admin' %}
+      <div class="panel" style="max-width: 520px; margin: 0 auto;">
+        <h3>Shop Owner Sign-In Required</h3>
+        <p style="color:var(--ink-muted);font-size:14px;margin-top:0;">Please sign in with an administrator account to manage inventory, orders, and SNS notifications.</p>
+        <div id="admin-login-err" class="alert alert-error" style="display:none;"></div>
+        <form id="admin-login-form">
+          <div class="form-group">
+            <label for="ad-email">Admin Email</label>
+            <input type="email" id="ad-email" class="form-control" required value="admin@svarnaheritage.in">
+          </div>
+          <div class="form-group" style="margin-top:14px;">
+            <label for="ad-pass">Password</label>
+            <input type="password" id="ad-pass" class="form-control" required placeholder="Heritage@2026">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" style="margin-top:20px;">Sign In to Admin Console</button>
+        </form>
+        <div class="alert alert-info" style="margin-top:16px;font-size:12.5px;">
+          <strong>Demo Credentials:</strong> admin@svarnaheritage.in / Heritage@2026
+        </div>
+      </div>
+    {% else %}
+      <div class="kpi-grid" id="admin-kpis">
+        <div class="kpi-card"><div class="kpi-label">Active Revenue</div><div class="kpi-value" id="kpi-rev">—</div></div>
+        <div class="kpi-card"><div class="kpi-label">Total Orders</div><div class="kpi-value" id="kpi-ord">—</div></div>
+        <div class="kpi-card"><div class="kpi-label">Catalog Pieces</div><div class="kpi-value" id="kpi-cat">—</div></div>
+        <div class="kpi-card"><div class="kpi-label">Quiz Coupons Issued</div><div class="kpi-value" id="kpi-cpn">—</div></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-pane="inventory">Inventory (CRUD)</button>
+        <button class="tab-btn" data-pane="orders">Customer Orders</button>
+        <button class="tab-btn" data-pane="coupons">Coupons & Promos</button>
+        <button class="tab-btn" data-pane="notifications">SNS Notifications</button>
+      </div>
+
+      <div id="pane-inventory" class="admin-pane panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+          <h3 style="margin:0;">Bridal Jewelry Inventory</h3>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openItemModal()">+ Add New Piece</button>
+        </div>
+        <div id="admin-inventory-table"><div class="spinner"></div></div>
+      </div>
+
+      <div id="pane-orders" class="admin-pane panel" style="display:none;">
+        <h3>Manage Customer Orders</h3>
+        <div id="admin-orders-table"><div class="spinner"></div></div>
+      </div>
+
+      <div id="pane-coupons" class="admin-pane panel" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+          <h3 style="margin:0;">Quiz & Store Coupons</h3>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openCouponModal()">+ Create Promo Coupon</button>
+        </div>
+        <div id="admin-coupons-table"><div class="spinner"></div></div>
+      </div>
+
+      <div id="pane-notifications" class="admin-pane panel" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+          <div>
+            <h3 style="margin:0;">Amazon SNS Notification Log</h3>
+            <small style="color:var(--ink-muted);">Mode: <strong>{{ app_mode|upper }}</strong> · {{ mode_note }}</small>
+          </div>
+          <button type="button" class="btn btn-gold btn-sm" onclick="sendTestSNS()">Send Test SNS Notification</button>
+        </div>
+        <div id="admin-ntf-list"><div class="spinner"></div></div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Inventory Add/Edit Modal -->
+<div class="modal-backdrop" id="item-modal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 id="item-modal-title">Add Jewelry Piece</h3>
+      <button type="button" class="icon-btn" onclick="closeModal('item-modal')">&times;</button>
+    </div>
+    <form id="item-form">
+      <input type="hidden" id="it-edit-mode" value="create">
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label for="it-id">SKU / Item ID</label>
+          <input type="text" id="it-id" class="form-control" placeholder="Auto-generated if blank">
+        </div>
+        <div class="form-group">
+          <label for="it-name">Piece Name *</label>
+          <input type="text" id="it-name" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="it-category">Category</label>
+          <select id="it-category" class="form-control">
+            {% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="it-tradition">Tradition</label>
+          <select id="it-tradition" class="form-control">
+            {% for t in traditions %}<option value="{{ t }}">{{ t }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="it-occasion">Occasion</label>
+          <select id="it-occasion" class="form-control">
+            {% for o in occasions %}<option value="{{ o }}">{{ o }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="it-purity">Purity</label>
+          <input type="text" id="it-purity" class="form-control" value="22K (916 BIS)">
+        </div>
+        <div class="form-group">
+          <label for="it-price">Price (INR) *</label>
+          <input type="number" id="it-price" class="form-control" min="1" required>
+        </div>
+        <div class="form-group">
+          <label for="it-weight">Weight (grams) *</label>
+          <input type="number" step="0.1" id="it-weight" class="form-control" min="0.1" required>
+        </div>
+        <div class="form-group">
+          <label for="it-stock">Stock Qty *</label>
+          <input type="number" id="it-stock" class="form-control" min="0" required>
+        </div>
+        <div class="form-group">
+          <label for="it-badge">Badge</label>
+          <input type="text" id="it-badge" class="form-control" placeholder="e.g. Limited, New Arrival">
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:12px;">
+        <label for="it-stones">Gemstones / Work</label>
+        <input type="text" id="it-stones" class="form-control" value="Kemp Rubies & South Sea Pearls">
+      </div>
+      <div class="form-group" style="margin-top:12px;">
+        <label for="it-image">Image URL</label>
+        <input type="text" id="it-image" class="form-control" value="/static/images/lakshmi-haram.jpg">
+      </div>
+      <div class="form-group" style="margin-top:12px;">
+        <label for="it-story">Heritage Story</label>
+        <textarea id="it-story" class="form-control" rows="2"></textarea>
+      </div>
+      <div style="margin-top:14px;">
+        <label style="display:inline-flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer;">
+          <input type="checkbox" id="it-featured"> Feature on homepage spotlight
+        </label>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:22px;">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('item-modal')">Cancel</button>
+        <button type="submit" class="btn btn-primary btn-sm">Save Piece</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Promo Coupon Modal -->
+<div class="modal-backdrop" id="coupon-modal">
+  <div class="modal-dialog" style="max-width:480px;">
+    <div class="modal-header">
+      <h3>Create Store Promo Coupon</h3>
+      <button type="button" class="icon-btn" onclick="closeModal('coupon-modal')">&times;</button>
+    </div>
+    <form id="coupon-form">
+      <div class="form-group"><label>Coupon Code *</label><input type="text" id="cp-code" class="form-control" required placeholder="DIWALIGOLD12" style="text-transform:uppercase;"></div>
+      <div class="form-grid-2" style="margin-top:12px;">
+        <div class="form-group"><label>Discount % *</label><input type="number" id="cp-pct" class="form-control" min="1" max="50" required value="12"></div>
+        <div class="form-group"><label>Min Order (INR)</label><input type="number" id="cp-min" class="form-control" min="0" value="15000"></div>
+        <div class="form-group"><label>Max Discount (INR)</label><input type="number" id="cp-max" class="form-control" min="0" value="10000"></div>
+        <div class="form-group"><label>Expiry Date</label><input type="date" id="cp-exp" class="form-control"></div>
+      </div>
+      <div class="form-group" style="margin-top:12px;"><label>Description</label><input type="text" id="cp-desc" class="form-control" placeholder="Festive bridal offer"></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px;">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('coupon-modal')">Cancel</button>
+        <button type="submit" class="btn btn-primary btn-sm">Create Coupon</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const IS_ADMIN = {{ 'true' if (current_user and current_user.role == 'admin') else 'false' }};
+const ORDER_STATUSES = {{ order_statuses | tojson }};
+let cachedCatalog = [];
+
+function openModal(id) { document.getElementById(id).classList.add("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+if (!IS_ADMIN) {
+  document.getElementById("admin-login-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errBox = document.getElementById("admin-login-err");
+    errBox.style.display = "none";
+    try {
+      const res = await Svarna.api("/api/auth/login", {
+        method: "POST",
+        body: JSON.stringify({
+          email: document.getElementById("ad-email").value.trim(),
+          password: document.getElementById("ad-pass").value,
+        }),
+      });
+      if (res.user.role !== "admin") {
+        errBox.textContent = "This account does not have store admin privileges.";
+        errBox.style.display = "block";
+        return;
+      }
+      window.location.reload();
+    } catch (err) {
+      errBox.textContent = err.message;
+      errBox.style.display = "block";
+    }
+  });
+} else {
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".admin-pane").forEach(p => p.style.display = "none");
+      document.getElementById(`pane-${btn.dataset.pane}`).style.display = "block";
+    });
+  });
+
+  async function refreshAdmin() {
+    const [sum, cat, ord, cpn, ntf] = await Promise.all([
+      Svarna.api("/api/admin/summary"),
+      Svarna.api("/api/jewelry"),
+      Svarna.api("/api/orders?scope=all"),
+      Svarna.api("/api/coupons?scope=all"),
+      Svarna.api("/api/notifications?scope=all"),
+    ]);
+
+    document.getElementById("kpi-rev").textContent = Svarna.inr(sum.revenue_inr);
+    document.getElementById("kpi-ord").textContent = sum.total_orders;
+    document.getElementById("kpi-cat").textContent = sum.total_catalog_items;
+    document.getElementById("kpi-cpn").textContent = sum.quiz_coupons_issued;
+
+    cachedCatalog = cat.items;
+    document.getElementById("admin-inventory-table").innerHTML = `
+      <div class="table-wrap"><table class="data-table">
+        <thead><tr><th>SKU</th><th>Piece</th><th>Tradition</th><th>Weight</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${cat.items.map(it => `
+            <tr>
+              <td><code>${Svarna.esc(it.item_id)}</code></td>
+              <td><strong>${Svarna.esc(it.name)}</strong><div style="font-size:11.5px;color:var(--ink-muted);">${Svarna.esc(it.category)}</div></td>
+              <td>${Svarna.esc(it.tradition)}</td>
+              <td>${it.weight_grams} g</td>
+              <td>${Svarna.inr(it.price_inr)}</td>
+              <td><span class="status-badge ${it.stock <= 2 ? "status-Cancelled" : "status-Confirmed"}">${it.stock}</span></td>
+              <td style="white-space:nowrap;">
+                <button class="btn btn-ghost btn-sm" onclick="editItem('${Svarna.esc(it.item_id)}')">Edit</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteItem('${Svarna.esc(it.item_id)}')">Delete</button>
+              </td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table></div>`;
+
+    document.getElementById("admin-orders-table").innerHTML = ord.orders.length ? `
+      <div class="table-wrap"><table class="data-table">
+        <thead><tr><th>Order ID</th><th>Customer</th><th>Total</th><th>Coupon</th><th>Status</th><th>Receipt</th></tr></thead>
+        <tbody>
+          ${ord.orders.map(o => `
+            <tr>
+              <td><strong>${Svarna.esc(o.order_id)}</strong></td>
+              <td>${Svarna.esc(o.customer_name)}<div style="font-size:11.5px;color:var(--ink-muted);">${Svarna.esc(o.customer_email)}</div></td>
+              <td><strong>${Svarna.inr(o.total_inr)}</strong></td>
+              <td>${o.coupon_code ? `<code>${Svarna.esc(o.coupon_code)}</code>` : "—"}</td>
+              <td>
+                <select class="form-control" style="padding:6px 10px;min-width:155px;" onchange="changeOrderStatus('${Svarna.esc(o.order_id)}', this.value)">
+                  ${ORDER_STATUSES.map(st => `<option value="${Svarna.esc(st)}" ${o.status === st ? "selected" : ""}>${Svarna.esc(st)}</option>`).join("")}
+                </select>
+              </td>
+              <td><a class="btn btn-outline btn-sm" href="/order/${encodeURIComponent(o.order_id)}">Open</a></td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table></div>` : `<p style="color:var(--ink-muted);">No orders placed yet.</p>`;
+
+    document.getElementById("admin-coupons-table").innerHTML = `
+      <div class="table-wrap"><table class="data-table">
+        <thead><tr><th>Code</th><th>Discount</th><th>Min Order</th><th>Source</th><th>Expires</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          ${cpn.coupons.map(c => `
+            <tr>
+              <td><code style="font-weight:700;">${Svarna.esc(c.coupon_code)}</code></td>
+              <td>${c.discount_percent}% (max ${Svarna.inr(c.max_discount_inr || 0)})</td>
+              <td>${Svarna.inr(c.min_order_inr)}</td>
+              <td>${Svarna.esc(c.source)}</td>
+              <td>${Svarna.esc(c.expires_at)}</td>
+              <td><span class="status-badge ${c.used && c.source !== "promo" ? "status-Cancelled" : "status-Confirmed"}">${c.used && c.source !== "promo" ? "Used" : "Active"}</span></td>
+              <td><button class="btn btn-danger btn-sm" onclick="deleteCoupon('${Svarna.esc(c.coupon_code)}')">Delete</button></td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table></div>`;
+
+    document.getElementById("admin-ntf-list").innerHTML = ntf.notifications.map(n => `
+      <div class="ntf-item">
+        <div class="ntf-head">
+          <strong>${Svarna.esc(n.subject)}</strong>
+          <span class="status-badge status-${Svarna.esc(n.status)}">${Svarna.esc(n.channel)} · ${Svarna.esc(n.status)}</span>
+        </div>
+        <p class="ntf-body">${Svarna.esc(n.message)}</p>
+        <div class="ntf-meta">${Svarna.esc(n.event_type)} | To: ${Svarna.esc(n.recipient)} | ${Svarna.formatDate(n.created_at)} | ID: ${Svarna.esc(n.sns_message_id)}</div>
+      </div>
+    `).join("") || `<p style="color:var(--ink-muted);">No notifications yet.</p>`;
+  }
+
+  window.openItemModal = function () {
+    document.getElementById("item-form").reset();
+    document.getElementById("it-edit-mode").value = "create";
+    document.getElementById("it-id").disabled = false;
+    document.getElementById("item-modal-title").textContent = "Add Jewelry Piece";
+    openModal("item-modal");
+  };
+
+  window.editItem = function (itemId) {
+    const it = cachedCatalog.find(x => x.item_id === itemId);
+    if (!it) return;
+    document.getElementById("it-edit-mode").value = "edit";
+    document.getElementById("it-id").value = it.item_id;
+    document.getElementById("it-id").disabled = true;
+    document.getElementById("it-name").value = it.name;
+    document.getElementById("it-category").value = it.category;
+    document.getElementById("it-tradition").value = it.tradition;
+    document.getElementById("it-occasion").value = it.occasion;
+    document.getElementById("it-purity").value = it.purity;
+    document.getElementById("it-price").value = it.price_inr;
+    document.getElementById("it-weight").value = it.weight_grams;
+    document.getElementById("it-stock").value = it.stock;
+    document.getElementById("it-badge").value = it.badge || "";
+    document.getElementById("it-stones").value = it.stones || "";
+    document.getElementById("it-image").value = it.image_url || "";
+    document.getElementById("it-story").value = it.heritage_story || "";
+    document.getElementById("it-featured").checked = Boolean(it.featured);
+    document.getElementById("item-modal-title").textContent = `Edit ${it.item_id}`;
+    openModal("item-modal");
+  };
+
+  document.getElementById("item-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const isEdit = document.getElementById("it-edit-mode").value === "edit";
+    const id = document.getElementById("it-id").value.trim();
+    const body = {
+      item_id: id || undefined,
+      name: document.getElementById("it-name").value.trim(),
+      category: document.getElementById("it-category").value,
+      tradition: document.getElementById("it-tradition").value,
+      occasion: document.getElementById("it-occasion").value,
+      purity: document.getElementById("it-purity").value.trim(),
+      price_inr: Number(document.getElementById("it-price").value),
+      weight_grams: Number(document.getElementById("it-weight").value),
+      stock: Number(document.getElementById("it-stock").value),
+      badge: document.getElementById("it-badge").value.trim(),
+      stones: document.getElementById("it-stones").value.trim(),
+      image_url: document.getElementById("it-image").value.trim(),
+      heritage_story: document.getElementById("it-story").value.trim(),
+      featured: document.getElementById("it-featured").checked,
+    };
+    try {
+      const res = isEdit
+        ? await Svarna.api(`/api/jewelry/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify(body) })
+        : await Svarna.api("/api/jewelry", { method: "POST", body: JSON.stringify(body) });
+      Svarna.toast(res.message, "success");
+      closeModal("item-modal");
+      refreshAdmin();
+    } catch (err) {
+      Svarna.toast(err.message, "error");
+    }
+  });
+
+  window.deleteItem = async function (itemId) {
+    if (!confirm(`Delete jewelry piece ${itemId}?`)) return;
+    try {
+      const res = await Svarna.api(`/api/jewelry/${encodeURIComponent(itemId)}`, { method: "DELETE" });
+      Svarna.toast(res.message, "success");
+      refreshAdmin();
+    } catch (err) {
+      Svarna.toast(err.message, "error");
+    }
+  };
+
+  window.changeOrderStatus = async function (orderId, status) {
+    try {
+      const res = await Svarna.api(`/api/orders/${encodeURIComponent(orderId)}/status`, {
+        method: "PUT",
+        body: JSON.stringify({ status }),
+      });
+      Svarna.toast(res.message + " SNS notification logged.", "success");
+      refreshAdmin();
+    } catch (err) {
+      Svarna.toast(err.message, "error");
+    }
+  };
+
+  window.openCouponModal = function () {
+    document.getElementById("coupon-form").reset();
+    openModal("coupon-modal");
+  };
+
+  document.getElementById("coupon-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      const res = await Svarna.api("/api/coupons", {
+        method: "POST",
+        body: JSON.stringify({
+          coupon_code: document.getElementById("cp-code").value.trim().toUpperCase(),
+          discount_percent: Number(document.getElementById("cp-pct").value),
+          min_order_inr: Number(document.getElementById("cp-min").value || 0),
+          max_discount_inr: Number(document.getElementById("cp-max").value || 0),
+          expires_at: document.getElementById("cp-exp").value,
+          description: document.getElementById("cp-desc").value.trim(),
+        }),
+      });
+      Svarna.toast(res.message, "success");
+      closeModal("coupon-modal");
+      refreshAdmin();
+    } catch (err) {
+      Svarna.toast(err.message, "error");
+    }
+  });
+
+  window.deleteCoupon = async function (code) {
+    if (!confirm(`Delete coupon ${code}?`)) return;
+    try {
+      const res = await Svarna.api(`/api/coupons/${encodeURIComponent(code)}`, { method: "DELETE" });
+      Svarna.toast(res.message, "success");
+      refreshAdmin();
+    } catch (err) {
+      Svarna.toast(err.message, "error");
+    }
+  };
+
+  window.sendTestSNS = async function () {
+    try {
+      const res = await Svarna.api("/api/notifications/test", { method: "POST" });
+      Svarna.toast(`SNS Test sent (${res.notification.status}).`, "success");
+      refreshAdmin();
+    } catch (err) {
+      Svarna.toast(err.message, "error");
+    }
+  };
+
+  document.addEventListener("DOMContentLoaded", refreshAdmin);
+}
+</script>
+{% endblock %}

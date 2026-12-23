@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="70%">
+      <stop offset="0%" stop-color="#fffdf8"/><stop offset="70%" stop-color="#f2e7d6"/><stop offset="100%" stop-color="#dfd0ba"/>
+    </radialGradient>
+    <linearGradient id="bud" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff0bc"/><stop offset="40%" stop-color="#d8aa4c"/><stop offset="100%" stop-color="#875d16"/>
+    </linearGradient>
+    <filter id="sh"><feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#3c2310" flood-opacity="0.2"/></filter>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <rect x="28" y="28" width="744" height="744" fill="none" stroke="#c89e4e" stroke-width="1.5" opacity="0.45"/>
+  <path d="M245 120 Q175 390 280 510 Q400 605 520 510 Q625 390 555 120" fill="none" stroke="#a67b29" stroke-width="11" filter="url(#sh)"/>
+  <!-- Repeating jasmine buds (Mullamottu) -->
+  <g filter="url(#sh)" stroke="#6d4710" stroke-width="1.5">
+    <path transform="translate(230,210) rotate(110)" d="M0,-30 Q14,0 0,24 Q-14,0 0,-30 Z" fill="url(#bud)"/>
+    <path transform="translate(212,265) rotate(102)" d="M0,-32 Q15,0 0,26 Q-15,0 0,-32 Z" fill="url(#bud)"/>
+    <path transform="translate(206,325) rotate(94)" d="M0,-34 Q16,0 0,28 Q-16,0 0,-34 Z" fill="url(#bud)"/>
+    <path transform="translate(215,386) rotate(82)" d="M0,-36 Q16,0 0,30 Q-16,0 0,-36 Z" fill="url(#bud)"/>
+    <path transform="translate(240,445) rotate(68)" d="M0,-38 Q17,0 0,30 Q-17,0 0,-38 Z" fill="url(#bud)"/>
+    <path transform="translate(280,496) rotate(50)" d="M0,-40 Q18,0 0,32 Q-18,0 0,-40 Z" fill="url(#bud)"/>
+    <path transform="translate(332,536) rotate(28)" d="M0,-42 Q18,0 0,32 Q-18,0 0,-42 Z" fill="url(#bud)"/>
+    <path transform="translate(400,554) rotate(0)" d="M0,-46 Q20,0 0,36 Q-20,0 0,-46 Z" fill="url(#bud)"/>
+    <path transform="translate(468,536) rotate(-28)" d="M0,-42 Q18,0 0,32 Q-18,0 0,-42 Z" fill="url(#bud)"/>
+    <path transform="translate(520,496) rotate(-50)" d="M0,-40 Q18,0 0,32 Q-18,0 0,-40 Z" fill="url(#bud)"/>
+    <path transform="translate(560,445) rotate(-68)" d="M0,-38 Q17,0 0,30 Q-17,0 0,-38 Z" fill="url(#bud)"/>
+    <path transform="translate(585,386) rotate(-82)" d="M0,-36 Q16,0 0,30 Q-16,0 0,-36 Z" fill="url(#bud)"/>
+    <path transform="translate(594,325) rotate(-94)" d="M0,-34 Q16,0 0,28 Q-16,0 0,-34 Z" fill="url(#bud)"/>
+    <path transform="translate(588,265) rotate(-102)" d="M0,-32 Q15,0 0,26 Q-15,0 0,-32 Z" fill="url(#bud)"/>
+    <path transform="translate(570,210) rotate(-110)" d="M0,-30 Q14,0 0,24 Q-14,0 0,-30 Z" fill="url(#bud)"/>
+  </g>
+  <text x="400" y="718" text-anchor="middle" font-family="Georgia, serif" font-size="20" letter-spacing="4" fill="#6d4710" opacity="0.8">MULLAMOTTU MALA · KERALA</text>
+</svg>

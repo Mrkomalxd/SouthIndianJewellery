@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="70%">
+      <stop offset="0%" stop-color="#fffaf2"/>
+      <stop offset="72%" stop-color="#efe3d0"/>
+      <stop offset="100%" stop-color="#dac8ae"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f7e3a1"/><stop offset="45%" stop-color="#cc9a3b"/><stop offset="100%" stop-color="#7c5211"/>
+    </linearGradient>
+    <radialGradient id="kemp" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#e33e59"/><stop offset="60%" stop-color="#9b1228"/><stop offset="100%" stop-color="#4e0614"/>
+    </radialGradient>
+    <radialGradient id="em" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#44ad7d"/><stop offset="70%" stop-color="#155d3f"/><stop offset="100%" stop-color="#0b3624"/>
+    </radialGradient>
+    <filter id="sh"><feDropShadow dx="0" dy="9" stdDeviation="10" flood-color="#3c1b0c" flood-opacity="0.22"/></filter>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <rect x="28" y="28" width="744" height="744" fill="none" stroke="#c89e4e" stroke-width="1.5" opacity="0.45"/>
+  <path d="M230 120 Q180 390 275 505 Q400 595 525 505 Q620 390 570 120" fill="none" stroke="url(#gold)" stroke-width="14" stroke-linecap="round" filter="url(#sh)"/>
+  <!-- Mango motifs -->
+  <g filter="url(#sh)">
+    <g transform="translate(230,225) rotate(68)"><path d="M0,-32 C22,-18 28,22 0,34 C-18,22 -12,-6 0,-32 Z" fill="url(#gold)" stroke="#6d4710" stroke-width="2"/><ellipse cx="0" cy="4" rx="10" ry="15" fill="url(#kemp)"/></g>
+    <g transform="translate(215,310) rotate(82)"><path d="M0,-36 C24,-20 30,24 0,38 C-20,24 -12,-8 0,-36 Z" fill="url(#gold)" stroke="#6d4710" stroke-width="2"/><ellipse cx="0" cy="4" rx="11" ry="17" fill="url(#em)"/></g>
+    <g transform="translate(228,400) rotate(102)"><path d="M0,-38 C26,-22 32,24 0,40 C-22,24 -12,-8 0,-38 Z" fill="url(#gold)" stroke="#6d4710" stroke-width="2"/><ellipse cx="0" cy="4" rx="12" ry="18" fill="url(#kemp)"/></g>
+    <g transform="translate(275,478) rotate(125)"><path d="M0,-40 C27,-22 34,26 0,42 C-22,26 -14,-8 0,-40 Z" fill="url(#gold)" stroke="#6d4710" stroke-width="2"/><ellipse cx="0" cy="4" rx="12" ry="19" fill="url(#em)"/></g>
+    <g transform="translate(338,530) rotate(150)"><path d="M0,-42 C28,-22 34,26 0,44 C-22,26 -14,-8 0,-42 Z" fill="url(#gold)" stroke="#6d4710" stroke-width="2"/><ellipse cx="0" cy="4" rx="13" ry="19" fill="url(#kemp)"/></g>
+    <g transform="translate(570,225) rotate(-68) scale(-1,1)"><path d="M0,-32 C22,-18 28,22 0,34 C-18,22 -12,-6 0,-32 Z" fill="url(#gold)" stroke="#6d4710" stroke-width="2"/><ellipse cx="0" cy="4" rx="10" ry="15" fill="url(#kemp)"/></g>
+    <g transform="translate(585,310) rotate(-82) scale(-1,1)"><path d="M0,-36 C24,-20 30,24 0,38 C-20,24 -12,-8 0,-36 Z" fill="url(#gold)" stroke="#6d4710" stroke-width="2"/><ellipse cx="0" cy="4" rx="11" ry="17" fill="url(#em)"/></g>
+    <g transform="translate(572,400) rotate(-102) scale(-1,1)"><path d="M0,-38 C26,-22 32,24 0,40 C-22,24 -12,-8 0,-38 Z" fill="url(#gold)" stroke="#6d4710" stroke-width="2"/><ellipse cx="0" cy="4" rx="12" ry="18" fill="url(#kemp)"/></g>
+    <g transform="translate(525,478) rotate(-125) scale(-1,1)"><path d="M0,-40 C27,-22 34,26 0,42 C-22,26 -14,-8 0,-40 Z" fill="url(#gold)" stroke="#6d4710" stroke-width="2"/><ellipse cx="0" cy="4" rx="12" ry="19" fill="url(#em)"/></g>
+    <g transform="translate(462,530) rotate(-150) scale(-1,1)"><path d="M0,-42 C28,-22 34,26 0,44 C-22,26 -14,-8 0,-42 Z" fill="url(#gold)" stroke="#6d4710" stroke-width="2"/><ellipse cx="0" cy="4" rx="13" ry="19" fill="url(#kemp)"/></g>
+    <!-- Central Pendant -->
+    <path d="M400 500 L452 558 L400 622 L348 558 Z" fill="url(#gold)" stroke="#5c3a0b" stroke-width="3"/>
+    <circle cx="400" cy="560" r="24" fill="url(#kemp)" stroke="#fce9b0" stroke-width="2"/>
+    <circle cx="400" cy="634" r="9" fill="#fffaf0" stroke="#c89e4e" stroke-width="1.5"/>
+  </g>
+  <text x="400" y="718" text-anchor="middle" font-family="Georgia, serif" font-size="20" letter-spacing="4" fill="#6d4710" opacity="0.8">MANGA MALA · KEMP &amp; EMERALD</text>
+</svg>

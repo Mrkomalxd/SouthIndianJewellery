@@ -1,0 +1,41 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "SvarnaHeritageDynamoDBLeastPrivilege",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:GetItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:BatchWriteItem",
+        "dynamodb:Query",
+        "dynamodb:Scan",
+        "dynamodb:DescribeTable"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:ap-south-1:ACCOUNT_ID:table/SvarnaUsers",
+        "arn:aws:dynamodb:ap-south-1:ACCOUNT_ID:table/SvarnaUsers/index/email-index",
+        "arn:aws:dynamodb:ap-south-1:ACCOUNT_ID:table/SvarnaJewelry",
+        "arn:aws:dynamodb:ap-south-1:ACCOUNT_ID:table/SvarnaWishlists",
+        "arn:aws:dynamodb:ap-south-1:ACCOUNT_ID:table/SvarnaCarts",
+        "arn:aws:dynamodb:ap-south-1:ACCOUNT_ID:table/SvarnaCoupons",
+        "arn:aws:dynamodb:ap-south-1:ACCOUNT_ID:table/SvarnaOrders",
+        "arn:aws:dynamodb:ap-south-1:ACCOUNT_ID:table/SvarnaOrders/index/order_id-index",
+        "arn:aws:dynamodb:ap-south-1:ACCOUNT_ID:table/SvarnaQuizAttempts",
+        "arn:aws:dynamodb:ap-south-1:ACCOUNT_ID:table/SvarnaNotifications"
+      ]
+    },
+    {
+      "Sid": "SvarnaHeritageSNSPublish",
+      "Effect": "Allow",
+      "Action": [
+        "sns:Publish"
+      ],
+      "Resource": [
+        "arn:aws:sns:ap-south-1:ACCOUNT_ID:svarna-heritage-notifications"
+      ]
+    }
+  ]
+}

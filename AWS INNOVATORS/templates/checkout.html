@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Checkout — Svarna Heritage{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div class="breadcrumb"><a href="{{ url_for('home') }}">Home</a> <span>/</span> <a href="{{ url_for('cart_page') }}">Bag</a> <span>/</span> <span>Checkout</span></div>
+    <h1>Insured Bridal Checkout</h1>
+    <p>Confirm delivery details to place your order. An order confirmation alert will be dispatched via Amazon SNS (or local simulation).</p>
+  </div>
+</section>
+
+<section class="section" style="padding-top: 40px;">
+  <div class="container">
+    <div class="two-col-layout">
+      <form class="panel" id="checkout-form">
+        <h3>Delivery & Ceremony Details</h3>
+        <div id="checkout-error" class="alert alert-error" style="display:none;"></div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="co-name">Full Name *</label>
+            <input type="text" id="co-name" class="form-control" required value="{{ current_user.name if current_user else '' }}" placeholder="e.g., Priya Narayanan">
+          </div>
+          <div class="form-group">
+            <label for="co-phone">Mobile Number *</label>
+            <input type="tel" id="co-phone" class="form-control" required value="{{ current_user.phone if current_user else '' }}" placeholder="+91 98400 00000">
+          </div>
+        </div>
+
+        <div class="form-grid-2" style="margin-top: 16px;">
+          <div class="form-group">
+            <label for="co-email">Email for SNS Confirmation *</label>
+            <input type="email" id="co-email" class="form-control" required value="{{ current_user.email if current_user else '' }}" placeholder="you@example.com">
+          </div>
+          <div class="form-group">
+            <label for="co-date">Wedding / Ceremony Date (Optional)</label>
+            <input type="date" id="co-date" class="form-control">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 16px;">
+          <label for="co-address">Complete Insured Delivery Address *</label>
+          <textarea id="co-address" class="form-control" required placeholder="Door No, Street, Area, City, State, PIN Code"></textarea>
+        </div>
+
+        <div class="form-group" style="margin-top: 16px;">
+          <label for="co-note">Blessings / Gift Note (Optional)</label>
+          <input type="text" id="co-note" class="form-control" placeholder="Include a calligraphy note inside the heirloom box">
+        </div>
+
+        <div style="margin-top: 24px;">
+          <label style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-secondary);">Payment Method (Demo — No Real Card Charged)</label>
+          <div class="payment-options">
+            <label class="payment-option"><input type="radio" name="payment_method" value="UPI" checked> UPI / GPay / PhonePe</label>
+            <label class="payment-option"><input type="radio" name="payment_method" value="Credit / Debit Card"> Credit / Debit Card</label>
+            <label class="payment-option"><input type="radio" name="payment_method" value="NetBanking"> NetBanking</label>
+            <label class="payment-option"><input type="radio" name="payment_method" value="Showroom Pickup (Pay in Store)"> Showroom Pickup</label>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" id="place-order-btn" style="margin-top: 28px;">
+          Place Bridal Order · {{ summary.total_inr | inr }}
+        </button>
+      </form>
+
+      <aside class="panel">
+        <h3>Order Summary</h3>
+        {% for it in summary['items'] %}
+          <div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
+            <img src="{{ it.image_url }}" alt="{{ it.name }}" style="width:58px;height:58px;border-radius:6px;object-fit:cover;border:1px solid var(--border);">
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:600;font-size:13.5px;color:var(--maroon-deep);">{{ it.name }}</div>
+              <div style="font-size:12px;color:var(--ink-muted);">Qty: {{ it.quantity }} · {{ it.purity }}</div>
+            </div>
+            <div style="font-weight:600;font-size:13.5px;">{{ it.line_total_inr | inr }}</div>
+          </div>
+        {% endfor %}
+
+        <div style="margin-top: 14px;">
+          <div class="summary-row"><span>Subtotal</span><span>{{ summary.subtotal_inr | inr }}</span></div>
+          {% if summary.discount_inr > 0 %}
+            <div class="summary-row discount"><span>Discount ({{ summary.coupon_code }})</span><span>−{{ summary.discount_inr | inr }}</span></div>
+          {% endif %}
+          <div class="summary-row"><span>GST ({{ summary.gst_rate_percent }}%)</span><span>{{ summary.gst_inr | inr }}</span></div>
+          <div class="summary-row"><span>Insured Shipping</span><span>{% if summary.shipping_inr == 0 %}FREE{% else %}{{ summary.shipping_inr | inr }}{% endif %}</span></div>
+          <div class="summary-row total"><span>Total Payable</span><span>{{ summary.total_inr | inr }}</span></div>
+        </div>
+
+        <div class="alert alert-info" style="margin-top: 16px; font-size: 12.5px;">
+          Need to change items or apply a quiz coupon? <a href="{{ url_for('cart_page') }}" style="text-decoration:underline;font-weight:600;">Return to bag</a>.
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById("checkout-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById("place-order-btn");
+  const errBox = document.getElementById("checkout-error");
+  errBox.style.display = "none";
+  btn.disabled = true;
+  btn.textContent = "Placing Insured Order...";
+
+  const payload = {
+    customer_name: document.getElementById("co-name").value.trim(),
+    customer_phone: document.getElementById("co-phone").value.trim(),
+    customer_email: document.getElementById("co-email").value.trim(),
+    ceremony_date: document.getElementById("co-date").value,
+    shipping_address: document.getElementById("co-address").value.trim(),
+    gift_note: document.getElementById("co-note").value.trim(),
+    payment_method: document.querySelector('input[name="payment_method"]:checked')?.value || "UPI",
+  };
+
+  try {
+    const res = await Svarna.api("/api/orders", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+    Svarna.toast("Order confirmed! SNS notification dispatched.", "success");
+    window.location.href = res.redirect_url;
+  } catch (err) {
+    errBox.textContent = err.message;
+    errBox.style.display = "block";
+    btn.disabled = false;
+    btn.textContent = "Place Bridal Order · {{ summary.total_inr | inr }}";
+  }
+});
+</script>
+{% endblock %}

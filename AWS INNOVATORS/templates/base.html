@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Svarna Heritage — South Indian Wedding Jewelry Online{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <div class="announcement-bar">
+    Use code <strong>BRIDALWELCOME</strong> for 10% off orders above ₹25,000 · Take our
+    <a href="{{ url_for('quiz_page') }}">Heritage Quiz to unlock up to 20% off</a> · Insured Pan-India Delivery
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="{{ url_for('home') }}" class="brand-mark">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L15 8L21 9L16.5 14L17.5 20L12 17L6.5 20L7.5 14L3 9L9 8L12 2Z"/>
+            <circle cx="12" cy="11.5" r="2.2"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Svarna Heritage</span>
+          <span class="brand-sub">South Indian Bridal Atelier</span>
+        </div>
+      </a>
+
+      <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+        <a href="{{ url_for('home') }}" class="nav-link {% if request.endpoint == 'home' %}active{% endif %}">Home</a>
+        <a href="{{ url_for('catalog') }}" class="nav-link {% if request.endpoint in ('catalog', 'jewelry_detail') %}active{% endif %}">Collection</a>
+        <a href="{{ url_for('quiz_page') }}" class="nav-link {% if request.endpoint == 'quiz_page' %}active{% endif %}">Heritage Quiz</a>
+        <a href="{{ url_for('home') }}#heritage" class="nav-link">Craftsmanship</a>
+        <a href="{{ url_for('account_page') }}" class="nav-link {% if request.endpoint == 'account_page' %}active{% endif %}">{% if current_user %}{{ current_user.name.split()[0] }}{% else %}Account{% endif %}</a>
+        {% if current_user and current_user.role == 'admin' %}
+          <a href="{{ url_for('admin_page') }}" class="nav-link {% if request.endpoint == 'admin_page' %}active{% endif %}">Store Admin</a>
+        {% else %}
+          <a href="{{ url_for('admin_page') }}" class="nav-link {% if request.endpoint == 'admin_page' %}active{% endif %}">Admin</a>
+        {% endif %}
+      </nav>
+
+      <div class="header-actions">
+        <span class="mode-pill {% if app_mode == 'aws' %}aws{% endif %}" title="{{ mode_note }}">
+          <span class="mode-dot"></span>
+          {% if app_mode == 'aws' %}AWS DynamoDB{% else %}Local Demo{% endif %}
+        </span>
+
+        <a href="{{ url_for('wishlist_page') }}" class="icon-btn" aria-label="Wishlist" title="Saved Bridal Wishlist">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span class="badge-count {% if wish_count <= 0 %}hidden{% endif %}" id="nav-wish-count">{{ wish_count }}</span>
+        </a>
+
+        <a href="{{ url_for('cart_page') }}" class="icon-btn" aria-label="Shopping Bag" title="Shopping Bag">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span class="badge-count {% if cart_count <= 0 %}hidden{% endif %}" id="nav-cart-count">{{ cart_count }}</span>
+        </a>
+
+        <button type="button" class="icon-btn mobile-toggle" id="mobile-nav-toggle" aria-label="Toggle Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand-mark" style="margin-bottom: 14px;">
+            <div class="brand-emblem">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L15 8L21 9L16.5 14L17.5 20L12 17L6.5 20L7.5 14L3 9L9 8L12 2Z"/></svg>
+            </div>
+            <div class="brand-text">
+              <span class="brand-name" style="color: #fff;">Svarna Heritage</span>
+              <span class="brand-sub" style="color: var(--gold-bright);">22K BIS Hallmarked</span>
+            </div>
+          </div>
+          <p style="font-size: 13.5px; margin: 0; max-width: 340px;">
+            Curating heirloom South Indian bridal gold inspired by Thanjavur temple sculpture, Kanchipuram looms, Thrissur Palakka guilds, and royal Deccan courts.
+          </p>
+        </div>
+
+        <div>
+          <h4>Collections</h4>
+          <ul>
+            <li><a href="{{ url_for('catalog', tradition='Tamil Nadu') }}">Tamil Nadu Temple Gold</a></li>
+            <li><a href="{{ url_for('catalog', tradition='Kerala') }}">Kerala Kasavu & Palakka</a></li>
+            <li><a href="{{ url_for('catalog', tradition='Andhra Pradesh') }}">Andhra Vanki & Bottu</a></li>
+            <li><a href="{{ url_for('catalog', tradition='Karnataka') }}">Karnataka Kemp Kadas</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Bridal Journey</h4>
+          <ul>
+            <li><a href="{{ url_for('quiz_page') }}">Heritage Quiz & Coupons</a></li>
+            <li><a href="{{ url_for('wishlist_page') }}">Saved Wishlist</a></li>
+            <li><a href="{{ url_for('cart_page') }}">Shopping Bag</a></li>
+            <li><a href="{{ url_for('account_page') }}">Orders & Notifications</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Cloud Architecture</h4>
+          <ul>
+            <li>Flask + Boto3 Backend</li>
+            <li>Amazon DynamoDB Persistence</li>
+            <li>Amazon EC2 + IAM Role</li>
+            <li>Amazon SNS Alerts ({{ 'Live' if sns_configured else 'Local Sim' }})</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Svarna Heritage Bridal Atelier. Crafted for AWS EC2, DynamoDB, IAM & SNS.</span>
+        <span>Active Mode: <strong>{{ app_mode|upper }}</strong> · Region: {{ aws_region }}</span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

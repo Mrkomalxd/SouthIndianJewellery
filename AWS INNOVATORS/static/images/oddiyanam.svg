@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="70%">
+      <stop offset="0%" stop-color="#fff8ee"/><stop offset="70%" stop-color="#eadccb"/><stop offset="100%" stop-color="#d2bda1"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8e5a7"/><stop offset="50%" stop-color="#c69334"/><stop offset="100%" stop-color="#6e470e"/>
+    </linearGradient>
+    <radialGradient id="kemp" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#e33e59"/><stop offset="65%" stop-color="#8f1126"/><stop offset="100%" stop-color="#480612"/>
+    </radialGradient>
+    <filter id="sh"><feDropShadow dx="0" dy="10" stdDeviation="11" flood-color="#361909" flood-opacity="0.25"/></filter>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <path d="M0 540 L800 500 L800 800 L0 800 Z" fill="#5e1326" opacity="0.14"/>
+  <rect x="28" y="28" width="744" height="744" fill="none" stroke="#c89e4e" stroke-width="1.5" opacity="0.45"/>
+  <!-- Oddiyanam Belt Band -->
+  <g filter="url(#sh)">
+    <path d="M60 365 Q400 285 740 365 L740 435 Q400 355 60 435 Z" fill="url(#gold)" stroke="#5c390b" stroke-width="3"/>
+    <path d="M72 380 Q400 302 728 380 L728 420 Q400 342 72 420 Z" fill="none" stroke="#fceab2" stroke-width="1.5"/>
+    <!-- Repeating Kemp stones -->
+    <circle cx="135" cy="392" r="11" fill="url(#kemp)" stroke="#fae2a2" stroke-width="1.5"/>
+    <circle cx="195" cy="379" r="12" fill="url(#kemp)" stroke="#fae2a2" stroke-width="1.5"/>
+    <circle cx="255" cy="368" r="13" fill="url(#kemp)" stroke="#fae2a2" stroke-width="1.5"/>
+    <circle cx="545" cy="368" r="13" fill="url(#kemp)" stroke="#fae2a2" stroke-width="1.5"/>
+    <circle cx="605" cy="379" r="12" fill="url(#kemp)" stroke="#fae2a2" stroke-width="1.5"/>
+    <circle cx="665" cy="392" r="11" fill="url(#kemp)" stroke="#fae2a2" stroke-width="1.5"/>
+    <!-- Ghungroo gold drops -->
+    <circle cx="135" cy="436" r="6" fill="url(#gold)"/><circle cx="195" cy="424" r="6" fill="url(#gold)"/>
+    <circle cx="255" cy="415" r="7" fill="url(#gold)"/><circle cx="315" cy="410" r="7" fill="url(#gold)"/>
+    <circle cx="485" cy="410" r="7" fill="url(#gold)"/><circle cx="545" cy="415" r="7" fill="url(#gold)"/>
+    <circle cx="605" cy="424" r="6" fill="url(#gold)"/><circle cx="665" cy="436" r="6" fill="url(#gold)"/>
+    <!-- Central Gajalakshmi Medallion -->
+    <ellipse cx="400" cy="375" rx="92" ry="110" fill="url(#gold)" stroke="#5c390b" stroke-width="3.5"/>
+    <ellipse cx="400" cy="375" rx="74" ry="90" fill="none" stroke="#fceab2" stroke-width="2"/>
+    <ellipse cx="400" cy="375" rx="46" ry="56" fill="#7c5211" opacity="0.25"/>
+    <circle cx="400" cy="375" r="28" fill="url(#kemp)" stroke="#fceab2" stroke-width="2.5"/>
+    <circle cx="400" cy="500" r="11" fill="url(#gold)" stroke="#5c390b" stroke-width="1.5"/>
+    <circle cx="366" cy="488" r="8" fill="#fffaf0" stroke="#c89e4e" stroke-width="1.2"/>
+    <circle cx="434" cy="488" r="8" fill="#fffaf0" stroke="#c89e4e" stroke-width="1.2"/>
+  </g>
+  <text x="400" y="718" text-anchor="middle" font-family="Georgia, serif" font-size="20" letter-spacing="4" fill="#6d4710" opacity="0.8">GAJALAKSHMI ODDIYANAM</text>
+</svg>

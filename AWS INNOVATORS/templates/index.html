@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% block title %}Svarna Heritage — South Indian Wedding Jewelry Online{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <img class="hero-bg" src="{{ url_for('static', filename='images/hero-bridal.jpg') }}" alt="South Indian bridal temple gold heirloom jewelry on Kanchipuram silk">
+  <div class="hero-overlay"></div>
+  <div class="container">
+    <div class="hero-content">
+      <div class="eyebrow">22K BIS Hallmarked · Heirloom Craft</div>
+      <h1>Timeless <em>South Indian</em> Bridal Gold</h1>
+      <p>
+        Explore sacred temple harams, coin kasu malas, emerald palakka necklaces, and sculpted oddiyanams.
+        Discover the stories behind every motif, save your favourites, and earn up to 20% off with our Heritage Quiz.
+      </p>
+      <div class="hero-actions">
+        <a href="{{ url_for('catalog') }}" class="btn btn-gold">Explore Collection</a>
+        <a href="{{ url_for('quiz_page') }}" class="btn btn-outline-light">Take Heritage Quiz</a>
+      </div>
+      <div class="hero-trust">
+        <span>✦ 916 BIS Hallmarked Gold</span>
+        <span>✦ Insured Bridal Dispatch</span>
+        <span>✦ AWS DynamoDB Secured Wishlists</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="section-kicker">Regional Lineages</div>
+        <h2 class="section-title">Shop by South Indian Tradition</h2>
+      </div>
+      <a href="{{ url_for('catalog') }}" class="btn btn-outline btn-sm">View Full Catalog →</a>
+    </div>
+
+    <div class="tradition-grid">
+      <a class="tradition-card" href="{{ url_for('catalog', tradition='Tamil Nadu') }}">
+        <div class="tradition-icon">த</div>
+        <h3>Tamil Nadu</h3>
+        <p>Thanjavur Nagas temple harams, royal Kasu coin necklaces, Kemp Manga malas & Gajalakshmi oddiyanams.</p>
+        <span class="tradition-link">Explore Tamil Nadu →</span>
+      </a>
+      <a class="tradition-card" href="{{ url_for('catalog', tradition='Kerala') }}">
+        <div class="tradition-icon">ക</div>
+        <h3>Kerala</h3>
+        <p>Vivid Thrissur emerald Palakka malas and delicate Travancore Mullamottu jasmine-bud necklaces.</p>
+        <span class="tradition-link">Explore Kerala →</span>
+      </a>
+      <a class="tradition-card" href="{{ url_for('catalog', tradition='Andhra Pradesh') }}">
+        <div class="tradition-icon">తె</div>
+        <h3>Andhra Pradesh</h3>
+        <p>Inverted-V Chola peacock Vanki armlets and Tirumala embossed gold disc Bottu malas.</p>
+        <span class="tradition-link">Explore Andhra →</span>
+      </a>
+      <a class="tradition-card" href="{{ url_for('catalog', tradition='Karnataka') }}">
+        <div class="tradition-icon">ಕ</div>
+        <h3>Karnataka</h3>
+        <p>Mysuru-inspired screw-clasp Pache Kemp bangles accented with deep rubies and verdant emeralds.</p>
+        <span class="tradition-link">Explore Karnataka →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section section-cream">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="section-kicker">Curated Spotlight</div>
+        <h2 class="section-title">Signature Bridal Pieces</h2>
+        <p class="section-subtitle">Handpicked heirlooms crafted by master goldsmiths for Muhurtham mornings and luminous receptions.</p>
+      </div>
+      <a href="{{ url_for('catalog') }}" class="btn btn-primary btn-sm">Browse All {{ all_items|length }} Pieces</a>
+    </div>
+
+    <div class="product-grid">
+      {% for item in featured_items %}
+        <article class="product-card">
+          <div class="product-media">
+            <a href="{{ url_for('jewelry_detail', item_id=item.item_id) }}">
+              <img src="{{ item.image_url }}" alt="{{ item.name }}" loading="lazy">
+            </a>
+            <span class="product-badge {% if item.stock <= 2 %}low{% endif %}">
+              {% if item.stock <= 0 %}Sold Out{% elif item.stock <= 2 %}Only {{ item.stock }} Left{% else %}{{ item.badge }}{% endif %}
+            </span>
+            <button type="button" class="wish-toggle {% if item.item_id in wished_ids %}active{% endif %}"
+              aria-label="Toggle Wishlist"
+              onclick="Svarna.toggleWishlist('{{ item.item_id }}', this)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="{% if item.item_id in wished_ids %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </button>
+          </div>
+          <div class="product-body">
+            <div class="product-meta">
+              <span>{{ item.tradition }}</span>
+              <span>{{ item.category }}</span>
+            </div>
+            <a class="product-title" href="{{ url_for('jewelry_detail', item_id=item.item_id) }}">{{ item.name }}</a>
+            <div class="product-specs-mini">{{ item.purity }} · {{ item.weight_grams }} g · {{ item.occasion }}</div>
+            <div class="product-footer">
+              <div class="product-price">{{ item.price_inr | inr }}<small>Incl. hallmarked purity</small></div>
+              <button type="button" class="btn btn-primary btn-sm" {% if item.stock <= 0 %}disabled{% endif %}
+                onclick="Svarna.addToCart('{{ item.item_id }}', 1, this)">Add to Bag</button>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="heritage">
+  <div class="container">
+    <div class="split-grid">
+      <div class="split-media">
+        <img src="{{ url_for('static', filename='images/craftsmanship.jpg') }}" alt="South Indian goldsmith workbench craftsmanship">
+      </div>
+      <div>
+        <div class="section-kicker">Sacred Artistry</div>
+        <h2 class="section-title">Stories Forged in Antique 22K Gold</h2>
+        <p class="section-subtitle" style="max-width: none;">
+          Every piece in the Svarna Heritage archive carries regional symbolism passed through generations of South Indian karigars —
+          so brides choose ornaments not just for brilliance, but for meaning.
+        </p>
+        <div class="craft-pillars">
+          <div class="pillar-item">
+            <strong>Nagas Repoussé</strong>
+            <span>Deep 3D hand-chiseling of Goddess Lakshmi, swans, and dancing temple peacocks.</span>
+          </div>
+          <div class="pillar-item">
+            <strong>Kemp Cabochons</strong>
+            <span>Foil-backed crimson rubies glowing warmly against soft matte temple gold.</span>
+          </div>
+          <div class="pillar-item">
+            <strong>Ceremony Storytelling</strong>
+            <span>Every catalog page includes heritage origin, motif meaning, and heirloom care.</span>
+          </div>
+          <div class="pillar-item">
+            <strong>Secure Cloud Store</strong>
+            <span>Wishlists, coupons, and orders safeguarded via AWS IAM & DynamoDB.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-maroon">
+  <div class="container">
+    <div class="quiz-promo-card">
+      <div>
+        <div class="eyebrow">Play, Learn & Save</div>
+        <h2 class="section-title" style="margin-bottom: 14px;">South Indian Bridal Heritage Quiz</h2>
+        <p style="color: rgba(250,246,240,0.86); margin: 0 0 26px;">
+          Answer 5 quick questions about Kasu Malas, Palakka leaves, Nagas carving, and Oddiyanam traditions.
+          We'll reveal the story behind each ornament and immediately issue a personal coupon saved straight to your account — plus an SNS alert!
+        </p>
+        <a href="{{ url_for('quiz_page') }}" class="btn btn-gold">Start the 60-Second Quiz →</a>
+      </div>
+      <div class="reward-tiers">
+        <div class="tier-row">
+          <div>
+            <strong>20% OFF</strong>
+            <div style="font-size:12px;color:var(--gold-pale);">Master Connoisseur</div>
+          </div>
+          <span>Score 5 / 5</span>
+        </div>
+        <div class="tier-row">
+          <div>
+            <strong>15% OFF</strong>
+            <div style="font-size:12px;color:var(--gold-pale);">Bridal Scholar</div>
+          </div>
+          <span>Score 4 / 5</span>
+        </div>
+        <div class="tier-row">
+          <div>
+            <strong>10% OFF</strong>
+            <div style="font-size:12px;color:var(--gold-pale);">Tradition Admirer</div>
+          </div>
+          <span>Score 3 / 5</span>
+        </div>
+        <div class="tier-row">
+          <div>
+            <strong>5% OFF</strong>
+            <div style="font-size:12px;color:var(--gold-pale);">Heritage Explorer</div>
+          </div>
+          <span>Guaranteed</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

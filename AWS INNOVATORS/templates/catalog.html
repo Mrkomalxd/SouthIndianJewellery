@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Bridal Collection — Svarna Heritage{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div class="breadcrumb"><a href="{{ url_for('home') }}">Home</a> <span>/</span> <span>Bridal Collection</span></div>
+    <h1>The Bridal Jewelry Collection</h1>
+    <p>Filter handcrafted 22K gold heirlooms by South Indian tradition, ceremony occasion, category, or motif keywords.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-top: 38px;">
+  <div class="container">
+    <div class="filter-bar">
+      <div class="form-group">
+        <label for="filter-q">Search Pieces & Motifs</label>
+        <input type="search" id="filter-q" class="form-control" placeholder="e.g., Lakshmi, Kemp, Kasu, Palakka...">
+      </div>
+      <div class="form-group">
+        <label for="filter-tradition">Tradition</label>
+        <select id="filter-tradition" class="form-control">
+          <option value="all">All Regions</option>
+          {% for t in traditions %}<option value="{{ t }}">{{ t }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="filter-category">Category</label>
+        <select id="filter-category" class="form-control">
+          <option value="all">All Categories</option>
+          {% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="filter-occasion">Occasion</label>
+        <select id="filter-occasion" class="form-control">
+          <option value="all">All Ceremonies</option>
+          {% for o in occasions %}<option value="{{ o }}">{{ o }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="filter-sort">Sort By</label>
+        <select id="filter-sort" class="form-control">
+          <option value="featured">Featured First</option>
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+          <option value="weight_desc">Gold Weight: Highest</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="results-toolbar">
+      <span id="catalog-count">Loading curated pieces...</span>
+      <button type="button" class="btn btn-ghost btn-sm" id="reset-filters-btn">Reset Filters</button>
+    </div>
+
+    <div id="catalog-grid" class="product-grid">
+      <div class="spinner" style="grid-column: 1 / -1;"></div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const params = new URLSearchParams(window.location.search);
+  const qEl = document.getElementById("filter-q");
+  const tEl = document.getElementById("filter-tradition");
+  const cEl = document.getElementById("filter-category");
+  const oEl = document.getElementById("filter-occasion");
+  const sEl = document.getElementById("filter-sort");
+  const grid = document.getElementById("catalog-grid");
+  const countEl = document.getElementById("catalog-count");
+
+  if (params.get("q")) qEl.value = params.get("q");
+  if (params.get("tradition")) tEl.value = params.get("tradition");
+  if (params.get("category")) cEl.value = params.get("category");
+  if (params.get("occasion")) oEl.value = params.get("occasion");
+
+  let debounceTimer;
+  async function loadCatalog() {
+    const qs = new URLSearchParams();
+    if (qEl.value.trim()) qs.set("q", qEl.value.trim());
+    if (tEl.value !== "all") qs.set("tradition", tEl.value);
+    if (cEl.value !== "all") qs.set("category", cEl.value);
+    if (oEl.value !== "all") qs.set("occasion", oEl.value);
+    qs.set("sort", sEl.value);
+
+    grid.innerHTML = '<div class="spinner" style="grid-column:1/-1;"></div>';
+    try {
+      const res = await Svarna.api(`/api/jewelry?${qs.toString()}`);
+      countEl.textContent = `Showing ${res.total} heritage piece${res.total === 1 ? "" : "s"}`;
+      if (!res.items.length) {
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            <h3>No Matching Heirlooms Found</h3>
+            <p>Try widening your tradition, category, or search keywords to explore our full South Indian bridal collection.</p>
+            <button type="button" class="btn btn-primary btn-sm" id="empty-reset">Clear Filters</button>
+          </div>`;
+        document.getElementById("empty-reset").onclick = resetFilters;
+        return;
+      }
+      grid.innerHTML = res.items.map(Svarna.renderProductCard).join("");
+    } catch (err) {
+      grid.innerHTML = `<div class="alert alert-error" style="grid-column:1/-1;">${Svarna.esc(err.message)}</div>`;
+    }
+  }
+
+  function resetFilters() {
+    qEl.value = "";
+    tEl.value = "all";
+    cEl.value = "all";
+    oEl.value = "all";
+    sEl.value = "featured";
+    loadCatalog();
+  }
+
+  qEl.addEventListener("input", () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(loadCatalog, 220);
+  });
+  [tEl, cEl, oEl, sEl].forEach((el) => el.addEventListener("change", loadCatalog));
+  document.getElementById("reset-filters-btn").addEventListener("click", resetFilters);
+
+  loadCatalog();
+});
+</script>
+{% endblock %}

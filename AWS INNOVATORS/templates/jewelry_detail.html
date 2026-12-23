@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name }} — Svarna Heritage{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 34px;">
+  <div class="container">
+    <div class="breadcrumb" style="color: var(--ink-muted); margin-bottom: 24px;">
+      <a href="{{ url_for('home') }}">Home</a> <span>/</span>
+      <a href="{{ url_for('catalog') }}">Collection</a> <span>/</span>
+      <a href="{{ url_for('catalog', tradition=item.tradition) }}">{{ item.tradition }}</a> <span>/</span>
+      <span style="color: var(--maroon-deep); font-weight: 600;">{{ item.name }}</span>
+    </div>
+
+    <div class="detail-grid">
+      <div class="detail-media">
+        <img src="{{ item.image_url }}" alt="{{ item.name }}">
+      </div>
+
+      <div class="detail-info">
+        <div class="product-meta" style="justify-content: flex-start; gap: 14px;">
+          <span>{{ item.tradition }}</span>
+          <span>•</span>
+          <span>{{ item.category }}</span>
+          <span>•</span>
+          <span>SKU: {{ item.item_id }}</span>
+        </div>
+
+        <h1>{{ item.name }}</h1>
+
+        <div class="detail-price-row">
+          <div class="detail-price">{{ item.price_inr | inr }}</div>
+          <span style="font-size: 12.5px; color: var(--ink-muted);">+ 3% GST at checkout</span>
+          {% if item.stock <= 0 %}
+            <span class="stock-pill out">Out of Stock</span>
+          {% elif item.stock <= 2 %}
+            <span class="stock-pill low">Only {{ item.stock }} left in vault</span>
+          {% else %}
+            <span class="stock-pill in">In Stock ({{ item.stock }} available)</span>
+          {% endif %}
+        </div>
+
+        <div class="heritage-story-box">
+          <h3>Heritage & Craftsmanship Story</h3>
+          <p>{{ item.heritage_story }}</p>
+          <p style="margin-top: 10px;"><strong>Motif Symbolism:</strong> {{ item.motif_symbolism }}</p>
+        </div>
+
+        <div class="detail-actions">
+          <div class="qty-stepper" aria-label="Quantity">
+            <button type="button" onclick="changeDetailQty(-1)">−</button>
+            <span id="detail-qty">1</span>
+            <button type="button" onclick="changeDetailQty(1)">+</button>
+          </div>
+          <button type="button" class="btn btn-primary" {% if item.stock <= 0 %}disabled{% endif %}
+            onclick="Svarna.addToCart('{{ item.item_id }}', Number(document.getElementById('detail-qty').textContent), this)">
+            {% if item.stock <= 0 %}Currently Sold Out{% else %}Add to Shopping Bag{% endif %}
+          </button>
+          <button type="button"
+            class="btn btn-outline {% if is_wished %}active{% endif %}"
+            data-label-active="Saved in Wishlist ♥"
+            data-label-inactive="Save to Wishlist"
+            onclick="Svarna.toggleWishlist('{{ item.item_id }}', this)">
+            {% if is_wished %}Saved in Wishlist ♥{% else %}Save to Wishlist{% endif %}
+          </button>
+        </div>
+
+        <table class="spec-table">
+          <tr><th>Gold Purity</th><td>{{ item.purity }}</td></tr>
+          <tr><th>Metal Finish</th><td>{{ item.metal }}</td></tr>
+          <tr><th>Approximate Gross Weight</th><td>{{ item.weight_grams }} grams</td></tr>
+          <tr><th>Gemstones / Work</th><td>{{ item.stones }}</td></tr>
+          <tr><th>Ceremony Occasion</th><td>{{ item.occasion }}</td></tr>
+          <tr><th>Heirloom Care</th><td style="font-weight: 400;">{{ item.care_tips }}</td></tr>
+        </table>
+
+        <div class="alert alert-info" style="margin-top: 18px;">
+          <strong>Tip:</strong> Want up to <strong>20% off</strong> this piece?
+          <a href="{{ url_for('quiz_page') }}" style="text-decoration: underline; font-weight: 600;">Take our 5-question Bridal Heritage Quiz</a>
+          to earn an instant single-use coupon code.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if related_items %}
+<section class="section section-cream">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="section-kicker">Pair Your Trousseau</div>
+        <h2 class="section-title">Complementary Bridal Pieces</h2>
+      </div>
+    </div>
+    <div class="product-grid cols-4">
+      {% for rel in related_items %}
+        <article class="product-card">
+          <div class="product-media">
+            <a href="{{ url_for('jewelry_detail', item_id=rel.item_id) }}"><img src="{{ rel.image_url }}" alt="{{ rel.name }}" loading="lazy"></a>
+            <span class="product-badge">{{ rel.tradition }}</span>
+          </div>
+          <div class="product-body">
+            <a class="product-title" href="{{ url_for('jewelry_detail', item_id=rel.item_id) }}" style="font-size: 19px;">{{ rel.name }}</a>
+            <div class="product-specs-mini">{{ rel.weight_grams }} g · {{ rel.occasion }}</div>
+            <div class="product-footer">
+              <div class="product-price" style="font-size: 20px;">{{ rel.price_inr | inr }}</div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="Svarna.addToCart('{{ rel.item_id }}', 1, this)">Add</button>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+const MAX_DETAIL_STOCK = {{ [item.stock, 1]|max }};
+function changeDetailQty(delta) {
+  const el = document.getElementById("detail-qty");
+  let next = Number(el.textContent) + delta;
+  if (next < 1) next = 1;
+  if (next > MAX_DETAIL_STOCK) next = MAX_DETAIL_STOCK;
+  el.textContent = next;
+}
+</script>
+{% endblock %}
